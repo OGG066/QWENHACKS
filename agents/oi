@@ -38,6 +38,9 @@ PRIVILEGE: {_priv}
 HACKNET ARSENALI (bu Mac'te HAZIR — `hn <arac>` ile cagir, GERCEK cikti doner; sunucuyu kendi baslatir):
 - `hn wifi` — cevredeki aglari tara (SSID, kanal, BSSID, sinyal).
 - `wifikir "SSID"` — TEK KOMUT: tara + handshake YAKALA + KIR + sifreyi yaz. Kullanici "X agini kir / sifresini bul" derse DOGRUDAN BUNU calistir.
+- `aisaldir "SSID" ["isim,dogum,telefon"]` — AI OTOPILOT: tara+yakala + qwen3-hacker HEDEFE-OZEL wordlist + akilli/default/AI/rockyou ile kir. Patron "X'i AI ile/akilli kir" derse BUNU calistir.
+- `aiwordlist "SSID,isim,dogum,telefon,sehir"` — hedefe ozel akilli sifre listesi uret.
+- `hccrack [pcap] [wl]` — hashcat (GPU) hizli kir (standart WPA2 + PMKID). `supur [sn]` — alan supur (pasif toplu).
 - `hn machandshake "SSID"` — dahili kartla handshake yakala (cift bant). `hn maccrack "SSID"` — yakalanani kir. `hn hslist` — yakalananlar.
 - `hn wllist` / `hn wlget wpa4800` — wordlist listele/indir.
 - `wifipw <SSID>` — KAYITLI agin sifresini Keychain'den ANINDA cek (kendi aglarin; kirma gerekmez, sudo sorar).

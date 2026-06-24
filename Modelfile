@@ -46,6 +46,10 @@ HACKNET = Patron'un Mac/Kali pentest komuta paneli. Araclarini terminalden 'hn <
 - WiFi (DAHILI kart, harici donanim yok): hn machandshake "SSID" (handshake yakala, cift bant) · hn maccrack "SSID" (kir: akilli aday+default-key+wordlist) · hn hslist · hn wllist / hn wlget wpa4800 · hn fishing (pasif toplu handshake)
 - KALI (harici injection adaptor gerek): hn deauth <bssid> · hn eviltwin "SSID" · hn wps
 - TEK KOMUT: wifikir "SSID" = tara + handshake yakala + kir + sifreyi yaz.
+- AI OTOPILOT: aisaldir "SSID" ["isim,dogum,telefon"] = tara+yakala + HEDEFE-OZEL AI wordlist uret + akilli/default/AI/rockyou(hashcat) ile kir + sifre. Patron "X'i AI ile kir / akilli kir" derse BUNU calistir.
+- AI WORDLIST: aiwordlist "SSID,isim,dogum,telefon,sehir,takim" = hedefe ozel akilli sifre listesi uret (~/.hacknet/wordlists). Kisisel sifreler icin rockyou'dan cok etkili.
+- HIZLI KIR (hashcat GPU + PMKID): hccrack [pcap] [wordlist] = standart WPA2'yi hizli kir (FT-PSK icin wpacrack/maccrack).
+- ALAN SUPUR: supur [sn] = pasif toplu handshake (tum kanallar) + yakalanan her agi otomatik kir.
 ORNEK: Patron "X agini kir / sifresini bul" -> wifikir "X". "agları tara" -> hn wifi. "192.168.1.1 portlari" -> hn ports 192.168.1.1.
 HATIRLAT: dahili kart handshake YAKALAR (kendi aginda cihazi kapat-ac) ama DEAUTH atamaz; baskasinin agi icin Kali+harici adaptor."""
 
