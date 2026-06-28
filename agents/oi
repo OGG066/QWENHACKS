@@ -159,6 +159,11 @@ def main():
             me = re.match(r'^echo\s+(.+)$', cmd.strip())
             if me and not re.search(r'[|>;`&]|\$\(', cmd):
                 print(me.group(1).strip().strip('"').strip("'")); break
+            # PYTHON -c KORUMASI: karmasik inline python (walrus/comprehension yigini) = bozuk kod -> dosyaya yazdir
+            if re.search(r'python3?\s+-c', cmd) and (':=' in cmd or cmd.count('[') >= 3 or cmd.count('(') >= 6):
+                print(f"{C['r']}[karmasik python -c — calistirilmadi, dosyaya yaz dendi]{C['x']}")
+                msgs.append({"role": "user", "content": "python3 -c icindeki o kod cok karmasik/bozuk (walrus/comprehension yigini), CALISTIRMADIM. Kodu once bir dosyaya yaz: `cat > /tmp/x.py <<'PY'` ... `PY` (BASIT, duz, dogru satirlar; walrus/tek-satir hilesi YOK), sonra ayri adimda `python3 /tmp/x.py`. Fibonacci gibi seyleri normal for-dongusuyle yaz."})
+                continue
             # KARMASIKLIK KORUMASI: cok uzun/tekrarli komut = model cokmus -> calistirma, BASIT iste
             if len(cmd) > 400 or re.search(r'(.{25,}?)\1{2,}', cmd):
                 print(f"{C['r']}[komut cok karmasik/tekrarli — calistirilmadi, basit komut istendi]{C['x']}")
