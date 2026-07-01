@@ -4,3 +4,10 @@
 ollama-models/
 *.log
 .DS_Store
+
+# training artefaktlari (agirlik/venv/adapter commit'e girmez)
+training/.venv/
+training/adapters/
+training/fused/
+training/Modelfile.ft
+training/data/*.jsonl
