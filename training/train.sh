@@ -9,12 +9,13 @@ PY="./.venv/bin/python"
 MODEL="${QWEN_BASE:-$(cat .base_model 2>/dev/null || echo mlx-community/Qwen3-30B-A3B-4bit)}"
 
 ITERS="${ITERS:-600}"
-RANK="${RANK:-8}"
+LAYERS="${LAYERS:-12}"
 BATCH="${BATCH:-1}"
 LR="${LR:-1e-5}"
+MAXSEQ="${MAXSEQ:-2048}"
 
 echo "== TABAN: $MODEL"
-echo "== iters=$ITERS rank=$RANK batch=$BATCH lr=$LR"
+echo "== iters=$ITERS layers=$LAYERS batch=$BATCH lr=$LR maxseq=$MAXSEQ"
 test -f data/train.jsonl || { echo "HATA: data/train.jsonl yok"; exit 1; }
 
 $PY -m mlx_lm lora \
@@ -23,7 +24,8 @@ $PY -m mlx_lm lora \
   --data ./data \
   --iters "$ITERS" \
   --batch-size "$BATCH" \
-  --num-layers 8 \
+  --num-layers "$LAYERS" \
+  --max-seq-length "$MAXSEQ" \
   --learning-rate "$LR" \
   --adapter-path ./adapters \
   --save-every 100 \
