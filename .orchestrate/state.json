@@ -4,14 +4,15 @@
   "tasks": {
     "A_native_toolcalling": "done",
     "B_modelfile_tune": "done",
-    "C_persistent_memory": "pending",
+    "C_persistent_memory": "done",
     "D_rag_recall": "pending",
     "E_tiered_routing": "pending",
     "F_plan_mode": "pending",
     "G_self_extend_arsenal": "pending",
     "H_mcp_server": "pending",
     "I_lora_finetune": "pending",
-    "J_speed_flashattn": "pending"
+    "J_speed_flashattn": "pending",
+    "K_macos_arsenal": "in_progress"
   },
-  "notes": "A: oi native tool-calling (run_bash+semantik wifi/net/port araclari) + fence-fallback hibrit, CANLI test gecti (greeting=chat, cpu/ram=real tool-call, oku-duzelt calisti). B: num_ctx 16384->65536, presence_penalty 1.5->0.5, qwen3 onerilen sampling (topk20/topp0.95/minp0), recreate+verify. Sirada: C memory, D rag, E tiered, H mcp + Patron direktifi: 3 research ajan -> macOS hack cephaneligi qwene islenecek."
+  "notes": "A,B,C done. 3 research ajan (wifi/network/macos-mobil-ai) dondu -> rag/corpus/01,02,03. oi SYSTEM'e MACOS ARSENAL bolumu islendi (native komutlar + Kali duvari). macos-arsenal.sh arka planda kuruyor. 2 yeni ajan: qweni hack icin kullananlar Mac workflow. Sirada: kurulum bitince canli test + D rag + E tiered + hiz tuning."
 }
