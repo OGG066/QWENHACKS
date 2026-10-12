@@ -7,12 +7,12 @@
     "C_persistent_memory": "done",
     "D_rag_recall": "pending",
     "E_tiered_routing": "pending",
-    "F_plan_mode": "pending",
+    "F_plan_mode": "done",
     "G_self_extend_arsenal": "pending",
     "H_mcp_server": "pending",
     "I_lora_finetune": "pending",
     "J_speed_flashattn": "pending",
     "K_macos_arsenal": "in_progress"
   },
-  "notes": "A,B,C done. 3 research ajan (wifi/network/macos-mobil-ai) dondu -> rag/corpus/01,02,03. oi SYSTEM'e MACOS ARSENAL bolumu islendi (native komutlar + Kali duvari). macos-arsenal.sh arka planda kuruyor. 2 yeni ajan: qweni hack icin kullananlar Mac workflow. Sirada: kurulum bitince canli test + D rag + E tiered + hiz tuning."
+  "notes": "A,B,C,F done. F: OI_PLAN=1 -> qplan komutu, arac YOK, sadece numarali plan, sifir icra (CANLI dogrulandi; ciktinin sonu arka plan kurulum contention'undan kesildi ama icra olmadigi netti). Arsenal kurulumu + 2 workflow-research ajani arka planda. Sirada: kurulum bitince temiz arsenal testi + D rag + agent bulgulari (hiz tuning/MCP)."
 }
