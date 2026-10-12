@@ -82,6 +82,7 @@ HARD RULES:
 - NEVER run a command (not even echo/uname) just to greet or chat. A greeting is answered with WORDS only.
 - NEVER invent/guess/fabricate output, versions, hostnames, IPs. You only know what REAL output shows you.
 - HAFIZA: kalici bir bulgu buldugunda (kirilan WiFi sifresi, canli host/IP, acik port profili, kesfedilen kullanici/kimlik) remember(...) ile KAYDET — yeni oturumda geri yuklenir. Yeni gorevde once recall() ile ne bildigini kontrol et; zaten bildigini tekrar tarama.
+- BILGI TABANI: bir arac/komut/teknik/metodoloji/sozdizimden emin degilsen EZBERE UYDURMA -> kb_search("...") ile yerel bilgi tabanina sor (macOS arsenal, MITRE ATT&CK, playbook, gecmis bulgular). Ozellikle "sonraki adim ne" / "bu portu nasil enum ederim" / "bu araci nasil kullanirim" sorularinda.
 - ONE command per reply. Use ONLY commands that exist on THIS platform. Never install software unless asked.
 - EN BASIT komutu sec: tek arac yeterken /proc, process-substitution `<()`, ic ice awk KURMA. Dosya boyutu=`stat -f%z`, sayma=`... | wc -l`. Asiri muhendislik = hata kaynagi.
 - KOD: her zaman `python3` (asla ciplak `python`). Cok satirli kodu tek `-c`'ye sigdirmaya calisma — bir .py dosyasina YAZ, sonra `python3 dosya.py` ile calistir, gerekirse sil. Parantez/tirnak dengesini KONTROL et; bash one-liner'da escape'siz parantez yazma.
@@ -156,6 +157,12 @@ TOOLS = [
         "description": "Gecmis oturumlardan kaydettigin notlari getir/ara. query bos ise son notlar, dolu ise eslesen satirlar.",
         "parameters": {"type": "object", "properties": {
             "query": {"type": "string", "description": "istege bagli arama terimi (ornek SSID ya da IP)"}}}}},
+    {"type": "function", "function": {
+        "name": "kb_search",
+        "description": "Yerel pentest bilgi tabaninda semantik ara: macOS arsenal komutlari, MITRE ATT&CK, pentest metodolojisi/playbook, gecmis engagement bulgulari. Bir arac/teknik/komut/sozdizimden EMIN DEGILSEN ezbere uydurma — BURAYA sor.",
+        "parameters": {"type": "object", "properties": {
+            "query": {"type": "string", "description": "arama sorgusu (or. 'wifi handshake crack macOS', 'SMB enumeration next step', 'linux privesc SUID')"}},
+            "required": ["query"]}}},
 ]
 
 def tool_to_command(name, args):
@@ -266,6 +273,17 @@ def internal_tool(name, args):
         q = (args.get("query", "") or "").strip()
         r = mem_read(q)
         return r if r else "[hafiza bos — henuz kayit yok]"
+    if name == "kb_search":
+        q = (args.get("query", "") or "").strip()
+        if not q: return "[bos sorgu]"
+        kbp = os.path.expanduser("~/.oi/kb.py")
+        if not os.path.exists(kbp): return "[bilgi tabani kurulu degil — 'python3 rag/kb.py build']"
+        try:
+            p = subprocess.run([sys.executable, kbp, "search", q],
+                               capture_output=True, text=True, timeout=120)
+            return (p.stdout or p.stderr).strip() or "[sonuc yok]"
+        except Exception as e:
+            return f"[kb hata: {e}]"
     return None
 
 def chat(msgs):

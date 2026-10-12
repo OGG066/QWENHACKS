@@ -5,14 +5,14 @@
     "A_native_toolcalling": "done",
     "B_modelfile_tune": "done",
     "C_persistent_memory": "done",
-    "D_rag_recall": "pending",
+    "D_rag_recall": "done",
     "E_tiered_routing": "pending",
     "F_plan_mode": "done",
     "G_self_extend_arsenal": "pending",
     "H_mcp_server": "pending",
     "I_lora_finetune": "pending",
     "J_speed_flashattn": "pending",
-    "K_macos_arsenal": "in_progress"
+    "K_macos_arsenal": "brew_done_pipx_pending"
   },
-  "notes": "A,B,C,F done. F: OI_PLAN=1 -> qplan komutu, arac YOK, sadece numarali plan, sifir icra (CANLI dogrulandi; ciktinin sonu arka plan kurulum contention'undan kesildi ama icra olmadigi netti). Arsenal kurulumu + 2 workflow-research ajani arka planda. Sirada: kurulum bitince temiz arsenal testi + D rag + agent bulgulari (hiz tuning/MCP)."
+  "notes": "A,B,C,D,F done. D: rag/kb.py (nomic-embed-text + prefix search_document/query + saf-python cosine) + oi kb_search araci; 82 chunk index (corpus 01-07: wifi/network/macos/workflow/tuning/MITRE/playbook); CANLI: qwen SMB sorusunda kb_search cagirdi->playbook cekti->cevap sentezledi->hata okudu->recall ile host hatirladi. Ollama tuning (flash+q8_0+keepalive24h) plist kalici. docs/agent-architecture.md = oi v2 yol haritasi (mediation/artefakt-depo/faz - coklu-host engagement icin ertelendi). K: brew arsenal kuruldu; pipx (impacket/nxc/frida/objection/theHarvester/shodan) Python3.14 uyumu nedeniyle pending."
 }
