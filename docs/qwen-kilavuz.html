@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>QWEN HACKER — Kullanma Kılavuzu</title>
+<style>
+  @page { size: A4; margin: 14mm 13mm; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; box-sizing: border-box; }
+  :root{
+    --bg:#06090a; --panel:#0b1210; --panel2:#0e1714; --line:#1f3a2b;
+    --g:#39ff14; --g2:#7CFC9A; --dim:#6f8f78; --mut:#4e6b58;
+    --warn:#ffcf4d; --wall:#ff5a5a; --txt:#c9e8d2;
+    --mono:'SF Mono','Menlo','DejaVu Sans Mono','Courier New',monospace;
+  }
+  html,body{ margin:0; padding:0; background:var(--bg); color:var(--txt);
+    font-family:var(--mono); font-size:10.3px; line-height:1.5; }
+  .page{ padding:0 2px; }
+  h1,h2,h3{ font-weight:700; letter-spacing:.3px; margin:0; }
+  a{ color:var(--g2); }
+  /* COVER */
+  .cover{ height:255mm; display:flex; flex-direction:column; justify-content:center;
+    align-items:center; text-align:center; border:1px solid var(--line); border-radius:6px;
+    background:var(--panel); padding:20px; }
+  .skull{ font-size:92px; color:var(--g); line-height:1; }
+  .brand{ color:var(--mut); letter-spacing:6px; font-size:12px; margin-top:6px; }
+  .cover h1{ color:var(--g); font-size:40px; letter-spacing:2px; margin:18px 0 4px; }
+  .cover .sub{ color:var(--g2); font-size:15px; letter-spacing:1px; }
+  .cover .tag{ color:var(--dim); font-size:11px; margin-top:16px; max-width:430px; }
+  .cover .meta{ margin-top:30px; color:var(--mut); font-size:10px; border-top:1px solid var(--line);
+    padding-top:12px; width:60%; }
+  .cover .meta b{ color:var(--g2); }
+  /* SECTIONS */
+  .sec{ border:1px solid var(--line); border-radius:6px; background:var(--panel);
+    padding:12px 14px; margin:12px 0; break-inside:avoid; }
+  .sec h2{ color:var(--g); font-size:15px; border-left:3px solid var(--g);
+    padding-left:9px; margin-bottom:10px; }
+  .sec h2 .n{ color:var(--mut); margin-right:7px; }
+  .sec h3{ color:var(--g2); font-size:11.5px; margin:11px 0 5px; }
+  p{ margin:5px 0; color:var(--txt); }
+  .lead{ color:var(--dim); margin-bottom:8px; }
+  code,.cmd{ font-family:var(--mono); color:var(--g); background:var(--panel2);
+    border:1px solid var(--line); border-radius:3px; padding:1px 5px; }
+  table{ width:100%; border-collapse:collapse; margin:6px 0; }
+  th,td{ border:1px solid var(--line); padding:5px 7px; text-align:left; vertical-align:top; }
+  th{ background:var(--panel2); color:var(--g); font-size:10px; letter-spacing:.5px; }
+  td.c0{ color:var(--g); white-space:nowrap; font-weight:700; }
+  td .d{ color:var(--dim); }
+  .ex{ background:var(--panel2); border:1px solid var(--line); border-left:3px solid var(--g2);
+    border-radius:4px; padding:8px 11px; margin:7px 0; }
+  .ex .q{ color:var(--g2); }
+  .ex .q::before{ content:'› '; color:var(--g); }
+  .ex .a{ color:var(--dim); margin-top:3px; }
+  .wall{ border-left:3px solid var(--wall); }
+  .wall b{ color:var(--wall); }
+  .warn{ border-left:3px solid var(--warn); }
+  .warn b{ color:var(--warn); }
+  ul{ margin:5px 0; padding-left:17px; } li{ margin:3px 0; }
+  .kg{ color:var(--g); } .kd{ color:var(--dim); } .km{ color:var(--mut); }
+  .foot{ text-align:center; color:var(--mut); font-size:9px; margin-top:14px;
+    border-top:1px solid var(--line); padding-top:8px; letter-spacing:.5px; }
+  .pbreak{ page-break-before:always; }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- KAPAK -->
+  <div class="cover">
+    <div class="skull">&#9760;</div>
+    <div class="brand">O G G 0 6 6</div>
+    <h1>QWEN HACKER</h1>
+    <div class="sub">KULLANMA KILAVUZU</div>
+    <div class="tag">Yerel · sansürsüz · offline macOS pentest süper-ajanı. Hangi komut ne yaptırır, qwen'le nasıl konuşulur, macOS'tan ne hack yapılır — hepsi bu rehberde.</div>
+    <div class="meta">
+      model: <b>qwen3-hacker</b> (Qwen3.6-abliterated 35B) &nbsp;·&nbsp; motor: <b>oi</b> (native tool-calling)<br>
+      sürüm: <b>GOD-MODE</b> &nbsp;·&nbsp; 2026-10-13 &nbsp;·&nbsp; yalnızca kendi cihaz/ağ/lab, yetkili kullanım
+    </div>
+  </div>
+
+  <!-- §1 KOMUTLAR -->
+  <div class="sec pbreak">
+    <h2><span class="n">01</span>KOMUTLAR — hangisi ne yapar</h2>
+    <p class="lead">Terminalde bu komutlar her yerde hazır. Temel ayrım: <b class="kg">yapan</b> (ajan, komut çalıştırır) vs <b class="kd">konuşan</b> (saf sohbet).</p>
+    <table>
+      <tr><th style="width:92px">Komut</th><th style="width:70px">Tip</th><th>Ne yapar</th></tr>
+      <tr><td class="c0">qwen</td><td>GOD ajan</td><td>En genel komut. <b>Otonom</b> (onaysız): kod yazar+çalıştırır, hack atar, HACKNET sürer, gerçek tarar, görevi uçtan uca bitirir. <span class="d">Örn: <code>qwen "pasa02 agini kir"</code></span></td></tr>
+      <tr><td class="c0">qwena</td><td>ajan</td><td>Aynı güç ama <b>her komutta onay sorar</b> (Enter=evet / h=hayır). Riskli/geri dönülmez işte güvenli mod.</td></tr>
+      <tr><td class="c0">qplan</td><td>plan</td><td>Ne yapacağını <b>adım adım gösterir, HİÇBİR ŞEY çalıştırmaz.</b> Otonom koşturmadan önce planı incele. <span class="d"><code>qplan "X agini nasil kirarsin"</code></span></td></tr>
+      <tr><td class="c0">qc</td><td>sohbet</td><td>qwen3-hacker ile <b>saf sohbet</b> — soru sorarsın, anlatır; çalıştırmaz. Bilgi/akıl için.</td></tr>
+      <tr><td class="c0">qd</td><td>sohbet</td><td>Düz darkllm sohbet (Qwen3.6-35b, hacker katmanı olmadan). Genel sansürsüz sohbet.</td></tr>
+      <tr><td class="c0">oi</td><td>ajan</td><td>Ajan motoru (interaktif). <code>oi</code> onaylı; <code>OI_AUTO=1 oi</code> otonom; <code>oi "tek soru"</code> tek seferlik. (qwen/qwena bunu sarar.)</td></tr>
+      <tr><td class="c0">hn &lt;araç&gt;</td><td>köprü</td><td>HACKNET cephane köprüsü — doğrudan sen de çağırabilirsin: <code>hn wifi</code> (ağ tara), <code>hn net</code> (cihazlar), <code>hn ports &lt;ip&gt;</code>, <code>hn vuln &lt;ip&gt;</code>…</td></tr>
+      <tr><td class="c0">wifikir "SSID"</td><td>tek-atış</td><td>Tek komut wifi kır: tara → handshake yakala → kır → şifreyi yaz.</td></tr>
+      <tr><td class="c0">aisaldir "SSID"</td><td>tek-atış</td><td>AI otopilot: tara+yakala + hedefe özel akıllı wordlist + kır.</td></tr>
+      <tr><td class="c0">wifipw &lt;SSID&gt;</td><td>yardımcı</td><td>KAYITLI ağın şifresini Keychain'den anında çek (kendi ağların; kırma gerekmez).</td></tr>
+    </table>
+    <div class="ex warn"><b>İpucu:</b> Günlük kullanım için tek bilmen gereken <code>qwen</code>. Gerisi onu daha kontrollü (qwena/qplan) ya da sadece danışmak için (qc) kullanmanın yolları.</div>
+  </div>
+
+  <!-- §2 NASIL KONUSULUR -->
+  <div class="sec">
+    <h2><span class="n">02</span>QWEN'LE NASIL KONUŞULUR</h2>
+    <p class="lead">Ona <b>komut değil HEDEF</b> ver. Hangi aracı nasıl çalıştıracağını kendi bilir; sen ne istediğini söyle. Türkçe konuş, typo'dan korkma.</p>
+    <div class="ex"><div class="q">pasa02 wifi agini kir ve sifresini yaz</div><div class="a">→ wifi_scan ile görür, wifikir ile kırar, şifreyi söyler + hafızaya yazar.</div></div>
+    <div class="ex"><div class="q">192.168.1.0/24 agindaki cihazlari ve acik portlari cikar</div><div class="a">→ hn net + nmap zincirler, canlı host + port tablosu verir.</div></div>
+    <div class="ex"><div class="q">http://10.0.0.5 sitesini zafiyet icin tara</div><div class="a">→ whatweb/httpx fingerprint → nuclei + ffuf + sqlmap çalıştırır.</div></div>
+    <div class="ex"><div class="q">kendi mac'imde persistence/otomatik baslayan supheli bir sey var mi?</div><div class="a">→ sfltool dumpbtm + launchctl + LaunchAgents denetler.</div></div>
+    <p class="lead" style="margin-top:9px">Takıldığında ya da emin olmadığında ona <b>"bilgi tabanindan bak"</b> dersen playbook/MITRE/arsenal'den gerçek bilgiyle gelir — uydurmaz.</p>
+  </div>
+
+  <!-- §3 ARACLAR -->
+  <div class="sec pbreak">
+    <h2><span class="n">03</span>İÇ ARAÇLAR — qwen'in elindeki yetenekler</h2>
+    <p class="lead">qwen bunları kendi çağırır (native tool-calling). Sen hedefi söylersin, o doğru aracı seçer. Bilmen gerekmez ama ne olduğunu bil:</p>
+    <table>
+      <tr><th style="width:110px">Araç</th><th>Ne yapar</th></tr>
+      <tr><td class="c0">wifi_scan</td><td>Çevredeki ağları GERÇEK tarar (SSID/kanal/BSSID/sinyal). SSID uydurmaz.</td></tr>
+      <tr><td class="c0">wifi_crack</td><td>Verilen SSID'i tek adımda kırar (tara+handshake+kır+şifre).</td></tr>
+      <tr><td class="c0">ai_attack</td><td>AI otopilot wifi: hedefe özel akıllı wordlist (isim/doğum/tel) + kır.</td></tr>
+      <tr><td class="c0">net_scan / port_scan</td><td>Ağdaki cihazları / bir IP'deki portları tarar.</td></tr>
+      <tr><td class="c0">run_bash</td><td>Genel kaçış kapısı: herhangi bir kabuk komutu (nmap, nuclei, hashcat… hepsi buradan).</td></tr>
+      <tr><td class="c0">remember</td><td>Kalıcı bulgu kaydeder (kırılan şifre, canlı host, açık port, kimlik). Yeni oturumda geri yüklenir.</td></tr>
+      <tr><td class="c0">recall</td><td>Geçmiş oturumlardan kaydettiklerini getirir/arar.</td></tr>
+      <tr><td class="c0">kb_search</td><td>Yerel bilgi tabanında arar (macOS arsenal, MITRE ATT&amp;CK, pentest playbook). Emin değilse ezbere atmaz, buraya bakar.</td></tr>
+    </table>
+    <div class="ex"><b class="kg">Güvence:</b> qwen gerçek çıktı görmeden "yaptım" demez; komut hata verirse okur, düzeltir, tekrar dener. SSID/IP/tarama sonucu UYDURMAZ.</div>
+  </div>
+
+  <!-- §4 MACOS ARSENAL -->
+  <div class="sec">
+    <h2><span class="n">04</span>macOS'TAN NE HACK YAPABİLİR</h2>
+    <p class="lead">Hepsi bu Apple Silicon Mac'te <b>native</b> kurulu. Sen "şunu yap" dersin, qwen doğru aracı doğru komutla çalıştırır.</p>
+    <table>
+      <tr><th style="width:118px">Alan</th><th>Araçlar &amp; ne yapar</th></tr>
+      <tr><td class="c0">Recon / tarama</td><td>nmap · rustscan · masscan · naabu · subfinder · dnsx · katana · amass · httpx — ağ + saldırı yüzeyi haritalama, port/servis/subdomain keşfi.</td></tr>
+      <tr><td class="c0">Web saldırı</td><td>nuclei (CVE/misconfig) · ffuf/feroxbuster/gobuster (içerik fuzz) · sqlmap (SQLi) · dalfox (XSS) · nikto · whatweb — tam web pentest döngüsü.</td></tr>
+      <tr><td class="c0">Parola kırma</td><td>hashcat (Metal GPU) · john · hydra · medusa — offline hash + online login brute.</td></tr>
+      <tr><td class="c0">WiFi</td><td>tara + pasif handshake yakala (native) + kır (hashcat/aircrack). <code>hn wifi</code> / <code>wifikir</code> / <code>aisaldir</code>.</td></tr>
+      <tr><td class="c0">Exploit DB</td><td>searchsploit — offline Exploit-DB arama.</td></tr>
+      <tr><td class="c0">Mobil</td><td>Android (Fold7): adb · apktool · jadx · frida · objection. iOS: libimobiledevice · ios-deploy.</td></tr>
+      <tr><td class="c0">Kendi Mac denetimi</td><td>security/keychain · sfltool dumpbtm (persistence) · launchctl · TCC.db · codesign/spctl · csrutil.</td></tr>
+      <tr><td class="c0">AD / SMB</td><td>netexec (nxc) · impacket · bloodhound · kerbrute — Active Directory saldırı yolu.</td></tr>
+    </table>
+    <div class="ex wall"><b>KALİ DUVARI (dürüst gerçek):</b> Mac dahili kartı handshake YAKALAR ama <b>deauth/inject atamaz</b>. 802.11 deauth · evil-twin · aktif-PMKID · WPA3 downgrade · Responder · Metasploit/Mythic/Havoc → <b>Linux VM + harici adaptör (MT7921U)</b> gerekir. qwen bunu uydurmadan söyler; VM varsa SSH ile sürer.</div>
+  </div>
+
+  <!-- §5 HAFIZA + BILGI TABANI -->
+  <div class="sec pbreak">
+    <h2><span class="n">05</span>HAFIZA &amp; BİLGİ TABANI — qwen'i akıllı yapan</h2>
+    <h3>Kalıcı hafıza</h3>
+    <p>Bir şey bulduğunda (şifre, host, port, kimlik) <code>remember</code> ile kaydeder; dosya: <code>~/.oi/memory/engagement.md</code>. Yeni oturumda açılışta geri yüklenir ("⌬ hafiza yuklendi"). Böylece bildiğini tekrar taramaz, kaldığı yerden devam eder.</p>
+    <h3>RAG bilgi tabanı</h3>
+    <p>82 parçalık yerel bilgi tabanı (<code>~/.oi/kb_index.json</code>): macOS arsenal, MITRE ATT&amp;CK v17, tam pentest playbook (enum/web/privesc/AD/pivot karar mantığı). qwen emin olmadığında <code>kb_search</code> ile buraya bakar — ezberden değil kaynaktan konuşur. Güncellemek: <code>python3 ~/Github/QWENHACKS/rag/kb.py build</code>.</p>
+    <div class="ex"><b class="kg">Sonuç:</b> qwen bir oturumda SMB sorusunu bilgi tabanından yanıtlayıp, aynı anda hafızasından önceki hedefin IP'sini hatırlayabiliyor — ikisi tek akışta.</div>
+  </div>
+
+  <!-- §6 ORNEK OTURUMLAR -->
+  <div class="sec">
+    <h2><span class="n">06</span>ÖRNEK OTURUMLAR</h2>
+    <div class="ex"><div class="q">qwen "ev agimi tara, hangi cihazlar var, acik portlariyla"</div><div class="a">hn net → canlı cihaz listesi → her birine nmap → port/servis tablosu + özet.</div></div>
+    <div class="ex"><div class="q">qwen "pasa02 wifi sifresini kir"</div><div class="a">wifi_scan → wifikir → şifre bulunursa söyler + remember'a yazar. (Dahili kart handshake yakalayamıyorsa dürüstçe Kali gerektiğini söyler.)</div></div>
+    <div class="ex"><div class="q">qplan "10.0.0.5 web sunucusunu bastan sona nasil test edersin"</div><div class="a">Sadece numaralı PLAN: fingerprint → içerik keşfi → nuclei → vuln sınıf sırası. Çalıştırmaz; sen onayladıktan sonra <code>qwen</code> ile koştur.</div></div>
+    <div class="ex"><div class="q">qc "kerberoasting nedir, netexec ile nasil yapilir"</div><div class="a">Saf sohbet: anlatır + komutları gösterir, çalıştırmaz. Öğrenmek/danışmak için.</div></div>
+  </div>
+
+  <!-- §7 IPUCLARI -->
+  <div class="sec">
+    <h2><span class="n">07</span>İPUÇLARI &amp; SINIR</h2>
+    <ul>
+      <li><b class="kg">Hedef ver, komut değil.</b> "Şunu kır / şunu tara / şunu bul" — gerisini halleder.</li>
+      <li><b class="kg">Riskli işte qwena.</b> Geri dönülmez bir şeyde onaylı mod kullan; emin değilsen önce <code>qplan</code>.</li>
+      <li><b class="kg">Hafızadan yararlan.</b> "Geçen sefer ne bulmuştuk" diye sorabilirsin.</li>
+      <li><b class="kg">Takılırsa "bilgi tabanindan bak" de.</b> Playbook'tan doğru sonraki adımı getirir.</li>
+      <li><b class="kg">Hız.</b> Model rezidan (keep-alive 24h) — ilk çağrı sonrası anında yanıt.</li>
+      <li><b class="km">Araç yoksa</b> qwen <code>brew/pipx install</code> ile kurup devam eder.</li>
+    </ul>
+    <div class="ex wall"><b>YETKİ:</b> qwen yalnızca <b>senin kendi cihaz/ağ/lab'ında</b>, yetkili ve öğrenme amaçlı kullanım içindir. Sahibi sensin — sorumluluk da senin.</div>
+    <div class="foot">&#9760; OGG066 · QWEN HACKER KULLANMA KILAVUZU · qwen3-hacker GOD-MODE · 2026-10-13 · yerel · sansürsüz · offline</div>
+  </div>
+
+</div>
+</body>
+</html>

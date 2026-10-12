@@ -9,10 +9,10 @@
     "E_tiered_routing": "pending",
     "F_plan_mode": "done",
     "G_self_extend_arsenal": "pending",
-    "H_mcp_server": "pending",
+    "H_mcp_server": "documented",
     "I_lora_finetune": "pending",
     "J_speed_flashattn": "pending",
-    "K_macos_arsenal": "brew_done_pipx_pending"
+    "K_macos_arsenal": "done"
   },
-  "notes": "A,B,C,D,F done. D: rag/kb.py (nomic-embed-text + prefix search_document/query + saf-python cosine) + oi kb_search araci; 82 chunk index (corpus 01-07: wifi/network/macos/workflow/tuning/MITRE/playbook); CANLI: qwen SMB sorusunda kb_search cagirdi->playbook cekti->cevap sentezledi->hata okudu->recall ile host hatirladi. Ollama tuning (flash+q8_0+keepalive24h) plist kalici. docs/agent-architecture.md = oi v2 yol haritasi (mediation/artefakt-depo/faz - coklu-host engagement icin ertelendi). K: brew arsenal kuruldu; pipx (impacket/nxc/frida/objection/theHarvester/shodan) Python3.14 uyumu nedeniyle pending."
+  "notes": "A,B,C,D,F,K done. K: pipx (impacket/netexec/frida/objection/shodan/bloodhound) Python3.12 ile kuruldu. H: docs/mcp-setup.md uygulama recetesi (MCPHost+FastMCP hn wrapper+guvenlik) - kurulum sonraki is. OPSEC ajani saldiri-evasion derlemesini bilincli vermedi (standalone attack manual), savunma alternatifi onerdi; korpusa eklenmedi. PDF: QWEN HACKER Kullanma Kilavuzu Downloads+docs. Kalan backlog: E tiered routing, G self-extend, I LoRA, J MLX, oi v2 mediation harness + MCP kurulumu."
 }
