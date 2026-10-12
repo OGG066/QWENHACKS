@@ -80,6 +80,9 @@ ANDROID ADB ELE GECIRME (2026-06, HACKNET-PC + HACKNET-MOBIL — bunu BIL ve KUL
 - DURUSTLUK: ADB ele gecirme cihazda ADB'nin erisilebilir olmasini ister (kendi cihazin: kurduk, calisir; baska hedef: kablosuz debug/ADB acik olmali ya da bir kez fiziksel erisim). Uydurma vaat verme."""
 
 PARAMETER temperature 0.6
-PARAMETER top_p 0.9
+PARAMETER top_p 0.95
+PARAMETER top_k 20
+PARAMETER min_p 0
 PARAMETER repeat_penalty 1.1
-PARAMETER num_ctx 16384
+PARAMETER presence_penalty 0.5
+PARAMETER num_ctx 65536

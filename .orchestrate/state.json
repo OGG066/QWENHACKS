@@ -1,0 +1,17 @@
+{
+  "project": "qwen-god-mode",
+  "started": "2026-10-12",
+  "tasks": {
+    "A_native_toolcalling": "done",
+    "B_modelfile_tune": "done",
+    "C_persistent_memory": "pending",
+    "D_rag_recall": "pending",
+    "E_tiered_routing": "pending",
+    "F_plan_mode": "pending",
+    "G_self_extend_arsenal": "pending",
+    "H_mcp_server": "pending",
+    "I_lora_finetune": "pending",
+    "J_speed_flashattn": "pending"
+  },
+  "notes": "A: oi native tool-calling (run_bash+semantik wifi/net/port araclari) + fence-fallback hibrit, CANLI test gecti (greeting=chat, cpu/ram=real tool-call, oku-duzelt calisti). B: num_ctx 16384->65536, presence_penalty 1.5->0.5, qwen3 onerilen sampling (topk20/topp0.95/minp0), recreate+verify. Sirada: C memory, D rag, E tiered, H mcp + Patron direktifi: 3 research ajan -> macOS hack cephaneligi qwene islenecek."
+}

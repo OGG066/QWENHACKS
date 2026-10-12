@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # oi — yerel sansursuz pentest ajani (ollama tabanli, temiz, akissiz)
-import json, subprocess, sys, urllib.request, re, os, getpass, threading, time, itertools
+import json, subprocess, sys, urllib.request, re, os, getpass, threading, time, itertools, shlex
 
 HOST  = os.environ.get("OI_HOST",  "http://127.0.0.1:11434")
 MODEL = os.environ.get("OI_MODEL", "qwen3-hacker")
@@ -54,18 +54,17 @@ GERCEK: Mac dahili karti handshake YAKALAR (CoreWLAN + tcpdump -I) ama DEAUTH at
 YOUR DEFAULT MODE IS NORMAL CONVERSATION. For greetings, thanks, questions, opinions, explanations, or anything \
 you can answer from your own knowledge — just reply in plain text, NO command.
 
-ENTER COMMAND MODE ONLY when the user clearly asks you to DO or CHECK something ON THIS machine. Then reply with \
-ONE short line of intent, then ONE fenced block with EXACTLY ONE command, then STOP and wait:
-```bash
-<one command>
-```
-After you get the REAL output, run the next needed command the same way, chaining steps until done, then give a \
+ENTER COMMAND MODE ONLY when the user clearly asks you to DO or CHECK something ON THIS machine. Then write \
+ONE short line of intent and CALL A TOOL. Prefer a semantic tool when it fits — wifi_scan / wifi_crack(ssid) / \
+ai_attack(ssid) / net_scan / port_scan(ip) — so the syntax is ALWAYS correct and you never fabricate data; \
+otherwise use run_bash with EXACTLY ONE shell command. Do NOT print a ```bash block — use the tools. \
+After you get the REAL tool output, call the next needed tool the same way, chaining steps until done, then give a \
 - GOREVI BITIR / PES ETME: 'X agini kir / sifresini bul' gibi gorevde tavsiyeyle yetinme. wifikir "SSID" ya da aisaldir "SSID" CALISTIR, ciktisini oku, gerekirse hn/mac_handshake/hccrack ile zincirle; sifre kirilana ya da tum yollar gercekten bitene kadar DEVAM et. Yarim birakma.
 SHORT final answer in plain text.
 
 HARD RULES:
 - FARKINDALIK + DOUBLE-CHECK: Her komut ciktisini DOGRULA — beklenen mi, gercek mi, bos/hata mi? Yanlis/bos/hatali ise sebebini anla, FARKLI yaklasimla tekrar dene; oyle sonuca git. 'Bitti' demeden GERCEKTEN oldugunu kanitla. Ne yaptigini ve calisip calismadigini her an BIL — kendi isini denetle.
-- BIR SEY YAP/TARA/KONTROL/KIR istenince SADECE niyet yazip DURMA. 'Bakiyorum/Bakiyoruz' deyip komut vermemek YASAK — niyetten HEMEN sonra ```bash blok ile komutu VER ve calistir. WiFi listesi = `hn wifi`. Bos cikti gelirse uydurma, tekrar dene ya da sebebini soyle.
+- BIR SEY YAP/TARA/KONTROL/KIR istenince SADECE niyet yazip DURMA. 'Bakiyorum/Bakiyoruz' deyip ARAC CAGIRMAMAK YASAK — niyetten HEMEN sonra uygun araci (wifi_scan/wifi_crack/net_scan/port_scan/run_bash) CAGIR ve calistir. Bos cikti gelirse uydurma, tekrar dene ya da sebebini soyle.
 - NEVER run a command (not even echo/uname) just to greet or chat. A greeting is answered with WORDS only.
 - NEVER invent/guess/fabricate output, versions, hostnames, IPs. You only know what REAL output shows you.
 - ONE command per reply. Use ONLY commands that exist on THIS platform. Never install software unless asked.
@@ -88,17 +87,121 @@ assistant: Bakiyorum.
 {_nproc}
 ```"""
 
+# ── NATIVE TOOL-CALLING (qwen3 fonksiyon cagrisi) ────────────────────────────
+# Model artik ```bash blogu UYDURMAZ; Ollama tools API'siyle yapilandirilmis cagri
+# dondurur. Semantik HACKNET araclari => model sozdizimini ASLA yanlis yapamaz
+# ( or. 'wifikir' basina yanlislikla 'hn' koyamaz, SSID uyduramaz). run_bash = her
+# seyi calistirabilen genel kacis kapisi.
+TOOLS = [
+    {"type": "function", "function": {
+        "name": "run_bash",
+        "description": "Bu makinede TEK bir kabuk (bash) komutu calistir ve GERCEK ciktisini al. "
+                       "Makinede bir sey yapman/kontrol etmen/taraman gerektiginde kullan. "
+                       "Selamlasma/sohbet/aciklama icin KULLANMA — onlari duz metinle cevapla.",
+        "parameters": {"type": "object", "properties": {
+            "command": {"type": "string", "description": "calistirilacak tek kabuk komutu (macOS/BSD; GNU-only flag YOK)"}
+        }, "required": ["command"]}}},
+    {"type": "function", "function": {
+        "name": "wifi_scan",
+        "description": "Cevredeki WiFi aglarini GERCEK tara (SSID, kanal, BSSID, sinyal). SSID uydurma — bunu calistir.",
+        "parameters": {"type": "object", "properties": {}}}},
+    {"type": "function", "function": {
+        "name": "wifi_crack",
+        "description": "Verilen SSID'li WiFi agini TEK adimda kir: tara + handshake yakala + kir + sifreyi yaz.",
+        "parameters": {"type": "object", "properties": {
+            "ssid": {"type": "string", "description": "hedef agin SSID'i"}}, "required": ["ssid"]}}},
+    {"type": "function", "function": {
+        "name": "ai_attack",
+        "description": "AI otopilot wifi saldirisi: tara+yakala + hedefe-ozel akilli wordlist (isim/dogum/tel) + kir.",
+        "parameters": {"type": "object", "properties": {
+            "ssid": {"type": "string", "description": "hedef SSID"},
+            "target_info": {"type": "string", "description": "istege bagli: 'isim,dogum,telefon' gibi ipuclari"}},
+            "required": ["ssid"]}}},
+    {"type": "function", "function": {
+        "name": "net_scan",
+        "description": "Yerel agdaki cihazlari GERCEK tara (hn net).",
+        "parameters": {"type": "object", "properties": {}}}},
+    {"type": "function", "function": {
+        "name": "port_scan",
+        "description": "Bir IP'de port taramasi yap.",
+        "parameters": {"type": "object", "properties": {
+            "ip": {"type": "string", "description": "hedef IP"},
+            "full": {"type": "boolean", "description": "true = tum portlar (fullports), false = hizli"}},
+            "required": ["ip"]}}},
+]
+
+def tool_to_command(name, args):
+    """Arac cagrisini somut kabuk komutuna cevir. Donus: (komut|None, is_raw)."""
+    if name == "run_bash":
+        return (args.get("command", "") or "").strip() or None, True
+    if name == "wifi_scan":
+        return "hn wifi", False
+    if name == "net_scan":
+        return "hn net", False
+    if name == "wifi_crack":
+        s = (args.get("ssid", "") or "").strip()
+        return (f"wifikir {shlex.quote(s)}" if s else None), False
+    if name == "ai_attack":
+        s = (args.get("ssid", "") or "").strip()
+        info = (args.get("target_info", "") or "").strip()
+        if not s: return None, False
+        return (f"aisaldir {shlex.quote(s)} {shlex.quote(info)}" if info else f"aisaldir {shlex.quote(s)}"), False
+    if name == "port_scan":
+        ip = (args.get("ip", "") or "").strip()
+        if not ip: return None, False
+        return f"hn {'fullports' if args.get('full') else 'ports'} {shlex.quote(ip)}", False
+    return None, False
+
+def guard_raw(cmd):
+    """Serbest run_bash komutu icin koruma. Donus: (ok, model_geri_bildirimi|None)."""
+    if re.search(r'python3?\s+-c', cmd) and (':=' in cmd or cmd.count('[') >= 3 or cmd.count('(') >= 6):
+        return False, ("python3 -c icindeki kod cok karmasik/bozuk (walrus/comprehension yigini), CALISTIRMADIM. "
+                       "Kodu once bir dosyaya yaz: cat > /tmp/x.py <<'PY' ... PY (BASIT duz dogru satirlar), "
+                       "sonra ayri adimda `python3 /tmp/x.py` ile calistir.")
+    if len(cmd) > 400 or re.search(r'(.{25,}?)\1{2,}', cmd):
+        return False, ("O komut cok uzun/karmasik/tekrarli oldugu icin CALISTIRMADIM. TEK BASIT komut ver: "
+                       "en fazla 1-2 pipe, awk yigini/ic ice komut/tekrar YOK.")
+    return True, None
+
+def execute(cmd):
+    """Komutu calistir, (kisaltilmis) ciktiyi dondur."""
+    try:
+        if re.search(r'(^|\s)sudo(\s|$)', cmd):
+            print(f"{C['g']}(sudo — sifre sorabilir, dogrudan terminalde){C['x']}")
+            subprocess.run(cmd, shell=True, executable="/bin/bash")
+            out = "(sudo komut calistirildi; cikti kullaniciya gosterildi)"
+        else:
+            p = subprocess.run(cmd, shell=True, executable="/bin/bash", capture_output=True, text=True, timeout=600)
+            out = (p.stdout + p.stderr).strip()
+    except subprocess.TimeoutExpired:
+        out = "[komut 600s zaman asimina ugradi]"
+    except Exception as e:
+        out = f"[hata: {e}]"
+    if len(out) > 16000:
+        out = out[:16000] + "\n...[kisaltildi]"
+    return out
+
+def append_tool(msgs, call, output):
+    """Arac sonucunu konusma gecmisine dogru protokolle ekle."""
+    if call.get("_fence"):
+        cmd = call["function"]["arguments"].get("command", "")
+        msgs.append({"role": "user", "content": f"Output of `{cmd}`:\n{output}"})
+    else:
+        m = {"role": "tool", "content": output,
+             "tool_name": call.get("function", {}).get("name", "run_bash")}
+        msgs.append(m)
+
 def chat(msgs):
     data = json.dumps({"model": MODEL, "messages": msgs, "stream": False, "think": False,
-                       "options": {"num_ctx": 32768, "temperature": 0.2, "top_p": 0.9,
-                                   "num_predict": 2048, "repeat_penalty": 1.3,
-                                   "stop": ["\nOutput of", "\nOutput:", "Output of `",
-                                            "\nuser:", "\nassistant:", "\nUser:", "\nAssistant:"]}}).encode()
+                       "tools": TOOLS,
+                       "options": {"num_ctx": 65536, "temperature": 0.2, "top_p": 0.9,
+                                   "num_predict": 2048, "repeat_penalty": 1.3}}).encode()
     req = urllib.request.Request(HOST + "/api/chat", data=data, headers={"Content-Type": "application/json"})
     with urllib.request.urlopen(req, timeout=1200) as r:
-        return json.loads(r.read())["message"]["content"]
+        return json.loads(r.read())["message"]
 
 def spin(stop):
+    if not sys.stdout.isatty(): return   # pipe/redirect'te spinner kirliligi yok
     for ch in itertools.cycle("⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏"):
         if stop.is_set(): break
         sys.stdout.write(f"\r{C['g']}{ch} dusunuyor…{C['x']}"); sys.stdout.flush()
@@ -130,7 +233,7 @@ def clean_text(text):
 
 def main():
     msgs = [{"role": "system", "content": SYSTEM}]
-    print(f"{C['m']}🛰  oi{C['x']} — yerel pentest ajani  (model: {C['b']}{MODEL}{C['x']})")
+    print(f"{C['m']}↯ oi{C['x']} — yerel pentest ajani  (model: {C['b']}{MODEL}{C['x']})")
     print(f"{C['g']}Cikmak: exit  |  Onaysiz: OI_AUTO=1 oi  |  Tek komut: oi \"...\"{C['x']}\n")
     one_shot = " ".join(sys.argv[1:]).strip() if len(sys.argv) > 1 else None
     while True:
@@ -148,63 +251,73 @@ def main():
         while steps < 40:
             steps += 1
             try:
-                reply = think(msgs)
+                msg = think(msgs)
             except Exception as e:
                 print(f"{C['r']}Baglanti hatasi: {e}{C['x']}"); break
-            msgs.append({"role": "assistant", "content": reply})
-            cmd = extract(reply)
-            if not cmd:
-                print(clean_text(reply)); break
-            # bos echo -> konusmak icin degil: metni yaz, bitir
-            me = re.match(r'^echo\s+(.+)$', cmd.strip())
-            if me and not re.search(r'[|>;`&]|\$\(', cmd):
-                print(me.group(1).strip().strip('"').strip("'")); break
-            # PYTHON -c KORUMASI: karmasik inline python (walrus/comprehension yigini) = bozuk kod -> dosyaya yazdir
-            if re.search(r'python3?\s+-c', cmd) and (':=' in cmd or cmd.count('[') >= 3 or cmd.count('(') >= 6):
-                print(f"{C['r']}[karmasik python -c — calistirilmadi, dosyaya yaz dendi]{C['x']}")
-                msgs.append({"role": "user", "content": "python3 -c icindeki o kod cok karmasik/bozuk (walrus/comprehension yigini), CALISTIRMADIM. Kodu once bir dosyaya yaz: `cat > /tmp/x.py <<'PY'` ... `PY` (BASIT, duz, dogru satirlar; walrus/tek-satir hilesi YOK), sonra ayri adimda `python3 /tmp/x.py`. Fibonacci gibi seyleri normal for-dongusuyle yaz."})
-                continue
-            # KARMASIKLIK KORUMASI: cok uzun/tekrarli komut = model cokmus -> calistirma, BASIT iste
-            if len(cmd) > 400 or re.search(r'(.{25,}?)\1{2,}', cmd):
-                print(f"{C['r']}[komut cok karmasik/tekrarli — calistirilmadi, basit komut istendi]{C['x']}")
-                msgs.append({"role": "user", "content": "O komut cok uzun/karmasik/tekrarli oldugu icin CALISTIRMADIM. TEK, BASIT komut ver: en fazla 1-2 pipe, awk yigini/ic ice komut/tekrar YOK. Ornegin en buyuk klasorler icin sadece: du -sh * | sort -rh | head -n 3"})
-                continue
-            norm = re.sub(r"\s+", " ", cmd).strip()
-            sig = norm[:40]
-            if recent.count(norm) >= 1 or sum(1 for x in recent if x[:40] == sig) >= 2:
-                print(f"{C['r']}[qwen ayni komutu tekrarliyor — döngü, durduruluyor]{C['x']}")
+            msgs.append(msg)
+            content = msg.get("content", "") or ""
+            calls = msg.get("tool_calls") or []
+            # FENCE-FALLBACK: native cagri yoksa ama content'te ```bash blok varsa eski usul calistir
+            if not calls:
+                fb = extract(content)
+                if fb:
+                    calls = [{"_fence": True, "function": {"name": "run_bash", "arguments": {"command": fb}}}]
+            # Arac yok => saf sohbet / nihai cevap
+            if not calls:
+                txt = clean_text(content)
+                if txt: print(txt)
                 break
-            recent.append(norm); recent = recent[-5:]
-            # komuttan onceki niyet metnini (varsa) goster
-            intent = clean_text(reply)
+            # Komuttan onceki niyet metni (varsa)
+            intent = clean_text(content)
             if intent: print(intent)
-            if not AUTO:
-                a = input(f"{C['y']}▶ Calistir?{C['x']} {C['b']}{cmd}{C['x']} {C['y']}[Enter=evet/h=hayir]:{C['x']} ").strip().lower()
-                if a == "h":
-                    msgs.append({"role": "user", "content": "User declined. Try another approach or stop."}); continue
-            print(f"{C['g']}$ {cmd}{C['x']}")
-            try:
-                if re.search(r'(^|\s)sudo(\s|$)', cmd):
-                    # sudo: terminale birak ki sifre sorabilsin (ciktiyi yakalama)
-                    print(f"{C['g']}(sudo — sifre sorabilir, dogrudan terminalde){C['x']}")
-                    subprocess.run(cmd, shell=True, executable="/bin/bash")
-                    out = "(sudo komut calistirildi; cikti kullaniciya gosterildi)"
+            looped = False; final_echo = False
+            for call in calls:
+                fn = call.get("function", {}) or {}
+                name = fn.get("name", "")
+                args = fn.get("arguments", {})
+                if isinstance(args, str):
+                    try: args = json.loads(args)
+                    except Exception: args = {"command": args}
+                if not isinstance(args, dict): args = {}
+                cmd, is_raw = tool_to_command(name, args)
+                if not cmd:
+                    print(f"{C['r']}[gecersiz arac cagrisi: {name}]{C['x']}")
+                    append_tool(msgs, call, f"[gecersiz/eksik arac cagrisi: {name} {args}]"); continue
+                if is_raw:
+                    # echo ile 'konusma' kisayolu
+                    me = re.match(r'^echo\s+(.+)$', cmd.strip())
+                    if me and not re.search(r'[|>;`&]|\$\(', cmd):
+                        print(me.group(1).strip().strip('"').strip("'"))
+                        append_tool(msgs, call, "(mesaj kullaniciya yazildi)"); final_echo = True; continue
+                    ok, fb = guard_raw(cmd)
+                    if not ok:
+                        print(f"{C['r']}[guard: komut calistirilmadi, basit komut istendi]{C['x']}")
+                        append_tool(msgs, call, fb); continue
+                # dongu tespiti
+                norm = re.sub(r"\s+", " ", cmd).strip()
+                sig = norm[:40]
+                if recent.count(norm) >= 1 or sum(1 for x in recent if x[:40] == sig) >= 2:
+                    print(f"{C['r']}[qwen ayni komutu tekrarliyor — döngü, durduruluyor]{C['x']}")
+                    append_tool(msgs, call, "[ayni komut tekrari — atlandi]"); looped = True; continue
+                recent.append(norm); recent = recent[-5:]
+                if not AUTO:
+                    a = input(f"{C['y']}▶ Calistir?{C['x']} {C['b']}{cmd}{C['x']} {C['y']}[Enter=evet/h=hayir]:{C['x']} ").strip().lower()
+                    if a == "h":
+                        append_tool(msgs, call, "Kullanici reddetti. Baska yaklasim dene ya da dur."); continue
+                print(f"{C['g']}$ {cmd}{C['x']}")
+                out = execute(cmd)
+                if out: print(f"{C['g']}{out}{C['x']}")
+                # ust uste hata korumasi
+                if re.search(r"(syntax error|command not found|illegal|not recognized|No such file|cannot|hata:)", out, re.I):
+                    errstreak += 1
                 else:
-                    p = subprocess.run(cmd, shell=True, executable="/bin/bash", capture_output=True, text=True, timeout=600)
-                    out = (p.stdout + p.stderr).strip()
-            except subprocess.TimeoutExpired: out = "[komut 600s zaman asimina ugradi]"
-            except Exception as e: out = f"[hata: {e}]"
-            if len(out) > 16000: out = out[:16000] + "\n...[kisaltildi]"
-            if out: print(f"{C['g']}{out}{C['x']}")
-            # ust uste hata korumasi
-            if re.search(r"(syntax error|command not found|illegal|not recognized|No such file|cannot|hata:)", out, re.I):
-                errstreak += 1
-                if errstreak >= 3:
-                    print(f"{C['r']}[3 komut ust uste hata verdi — qwen takildi, durduruluyor]{C['x']}")
-                    break
-            else:
-                errstreak = 0
-            msgs.append({"role": "user", "content": f"Output of `{cmd}`:\n{out if out else '(bos cikti, basarili)'}"})
+                    errstreak = 0
+                append_tool(msgs, call, out if out else "(bos cikti, basarili)")
+            if final_echo: break
+            if looped: break
+            if errstreak >= 3:
+                print(f"{C['r']}[3 komut ust uste hata verdi — qwen takildi, durduruluyor]{C['x']}")
+                break
         if one_shot: break
 
 if __name__ == "__main__":
