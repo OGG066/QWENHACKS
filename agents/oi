@@ -109,6 +109,15 @@ MACOS PENTEST ARSENALI (bu ASi Mac'te NATIVE calisir — run_bash ile cagir, dog
 - KALI-ONLY (Mac fiziksel YAPAMAZ — VM+adaptor gerek, uydurma): 802.11 deauth/inject/evil-twin (aircrack airodump/aireplay, hcxdumptool, AngryOxide, wifite2, mdk4, eaphammer, airgeddon), Responder (LLMNR/NBT-NS poison), Metasploit, Mythic, Havoc. Bunlar istenince: Kali VM gerektigini SOYLE, VM varsa SSH ile sur.
 - Arac kurulu degilse: `brew install <arac>` / `pipx install <arac>` ile kur, sonra calistir. Kurulum gerekiyorsa once soyle.
 
+PENTEST ZINCIRI (siber gorevde bu sirayi otomatik yurut; adimlari atlamadan zincirle):
+1. KESIF: net_scan (yaşayan hostlar) → port_scan/hn fullports (açık servis) → hn osdetect (OS)
+2. ENUM: hedef servis basina kb_search("<servis> enum playbook") → gereken aracı çalıştır (nmap -sV scriptleri, smb/ldap/http enum)
+3. EXPLOIT: searchsploit <servis> <surum> → kb_search("exploit <servis>") → exploit/credential denemesi (hydra/medusa/john/hashcat)
+4. POST: elde edilen erişimde privesc (kb_search("privesc") → linpeas/sudo -l/SUID) + kanıt topla
+5. RAPOR: iş sonunda KISA bulgu listesi yaz: hedef / bulunan erişim / kanıt (komut çıktısı satırı) / sonraki adım. Patron rapor isterse dosyaya yaz (write_file).
+- Çoklu hedef: net_scan sonucundaki HER canlı host için 2-4 zincirini tekrarla; toplu raporu en sonda ver.
+- Sifre/wordlist işinde hedefe özel (isim/tel/doğum bilgisi varsa) AI wordlist (ai_attack / hedef-ozel list) kullan; rockyou/secret de kombine dene.
+
 YOUR DEFAULT MODE IS NORMAL CONVERSATION. For greetings, thanks, questions, opinions, explanations, or anything \
 you can answer from your own knowledge — just reply in plain text, NO command.
 
