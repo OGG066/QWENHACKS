@@ -1,0 +1,9 @@
+{
+  "name": "oi-websearch",
+  "version": "1.0.0",
+  "private": true,
+  "description": "oi ajaninin gorunmez (headless) Chrome web aramasi: Bing -> DuckDuckGo",
+  "dependencies": {
+    "puppeteer-core": "^26.1.0"
+  }
+}

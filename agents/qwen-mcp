@@ -1,0 +1,77 @@
+#!/usr/bin/env python3
+# qwen-mcp — QWEN (oi) araclarini MCP (stdio) sunucusu olarak acar: cevrimdisi Claude Code (claude-offline) da
+# ayni donanimi kullansin. Bagimlilik YOK (stdlib JSON-RPC). Araclarin kendisi oi'den gelir (tek kaynak).
+#   claude mcp add qwen-araclar -- /opt/homebrew/bin/qwen-mcp
+import importlib.machinery, importlib.util, json, os, sys
+
+os.environ["OI_AUTO"] = "1"   # MCP'de interaktif onay yok (Claude Code zaten izin katmanina sahip)
+OI_PATH = os.environ.get("QWEN_OI", "/opt/homebrew/bin/oi")
+if not os.path.exists(OI_PATH):
+    OI_PATH = os.path.join(os.path.dirname(os.path.realpath(__file__)), "oi")
+_loader = importlib.machinery.SourceFileLoader("oi", OI_PATH)
+_spec = importlib.util.spec_from_loader("oi", _loader)
+oi = importlib.util.module_from_spec(_spec)
+_loader.exec_module(oi)
+
+# Claude Code'un kendi Read/Write/Edit/Grep/Glob/Bash araclari zaten var; burada YEREL modelde eksik kalanlar acilir.
+EXPOSE = {
+    "ders_ara": "ders_ara", "hafiza_ara": "hafiza_ara", "net_doctor": "net_doctor", "screenshot": "screenshot",
+    "see_image": "see_image", "web_search": "web_search", "fetch_url": "fetch_url", "clipboard": "clipboard",
+    "notify": "notify", "belge_oku": "read_file", "remember": "remember", "recall": "recall",
+    "ask_claude": "ask_claude",
+}
+EXTRA_DESC = {
+    "belge_oku": "PDF / Word (.docx .doc .rtf .pages) / metin dosyasini DUZ METIN olarak oku (satir numarali, offset/limit). "
+                 "Cevrimdisi modda PDF ve Word icin Read yerine BUNU kullan.",
+    "web_search": "Internette ara (gorunmez Chrome: Bing -> DuckDuckGo). Cevrimdisi Claude'da yerlesik WebSearch calismaz; bunu kullan.",
+}
+
+def _tools():
+    by = {t["function"]["name"]: t["function"] for t in oi.TOOLS}
+    out = []
+    for pub, inner in EXPOSE.items():
+        f = by.get(inner)
+        if not f: continue
+        out.append({"name": pub, "description": EXTRA_DESC.get(pub, f["description"]),
+                    "inputSchema": f.get("parameters") or {"type": "object", "properties": {}}})
+    return out
+
+def _call(name, args):
+    inner = EXPOSE.get(name)
+    if not inner: return f"[bilinmeyen arac: {name}]", True
+    oi.PENDING_IMAGES.clear()
+    r = oi.internal_tool(inner, args or {})
+    oi.PENDING_IMAGES.clear()   # MCP'de goruntu yerine OCR metni doner
+    if r is None: return f"[arac calismadi: {name}]", True
+    return r, False
+
+def _send(obj):
+    sys.stdout.write(json.dumps(obj, ensure_ascii=False) + "\n"); sys.stdout.flush()
+
+def main():
+    for line in sys.stdin:
+        line = line.strip()
+        if not line: continue
+        try: msg = json.loads(line)
+        except Exception: continue
+        mid, method, params = msg.get("id"), msg.get("method"), msg.get("params") or {}
+        if mid is None: continue                       # bildirim (notifications/*): cevap yok
+        if method == "initialize":
+            _send({"jsonrpc": "2.0", "id": mid, "result": {
+                "protocolVersion": params.get("protocolVersion", "2025-06-18"),
+                "capabilities": {"tools": {}}, "serverInfo": {"name": "qwen-araclar", "version": "1.0.0"}}})
+        elif method == "tools/list":
+            _send({"jsonrpc": "2.0", "id": mid, "result": {"tools": _tools()}})
+        elif method == "tools/call":
+            try:
+                text, err = _call(params.get("name"), params.get("arguments"))
+            except Exception as e:
+                text, err = f"[hata: {e}]", True
+            _send({"jsonrpc": "2.0", "id": mid, "result": {"content": [{"type": "text", "text": text}], "isError": err}})
+        elif method == "ping":
+            _send({"jsonrpc": "2.0", "id": mid, "result": {}})
+        else:
+            _send({"jsonrpc": "2.0", "id": mid, "error": {"code": -32601, "message": f"desteklenmiyor: {method}"}})
+
+if __name__ == "__main__":
+    main()
