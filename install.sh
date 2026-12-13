@@ -1,5 +1,5 @@
 #!/bin/bash
-# QWENHACKS kurulum: Qwen3.8 tabanli modelleri + QWEN ajanini (oi) + butun araclarini kurar.
+# QWENHACKS kurulum: modelleri + QWEN ajanini (oi) + butun araclarini kurar.
 #   ./install.sh            -> hepsi
 #   ./install.sh --no-pull  -> modeller zaten indiyse indirmeyi atla
 set -e
@@ -9,14 +9,12 @@ BIN="/opt/homebrew/bin"; [ -d "$BIN" ] || BIN="/usr/local/bin"
 command -v ollama >/dev/null || { echo "!! ollama yok -> brew install ollama"; exit 1; }
 curl -s http://localhost:11434/api/version >/dev/null 2>&1 || { (brew services start ollama || ollama serve &) >/dev/null 2>&1; sleep 3; }
 
-BASE_ABL="huihui_ai/Qwen3.8-abliterated:27b-q8_0"   # sansursuz (qwen / qwen3-hacker / qwen3-cc)
-BASE_OFF="qwen3.8:27b-mtp-q8_0"                     # resmi + MTP (dejure; ayrica MTP hizlandirici parcasi)
 if [ "$1" != "--no-pull" ]; then
-  echo ">> modeller iniyor (~60 GB)..."
-  ollama pull "$BASE_ABL"
-  ollama pull "$BASE_OFF"
-  ollama pull bge-m3            # belge aramasi (ders/hafiza) icin embedding
-  ollama pull nomic-embed-text  # pentest bilgi tabani (kb.py) icin
+  echo ">> modeller iniyor..."
+  ollama pull "$(awk '/^FROM/{print $2; exit}' "$DIR/Modelfile")"   # qwen3-hacker tabani
+  ollama pull qwen3.8:27b-mtp-q8_0   # claude-offline (qwen3-cc) ve dejure tabani
+  ollama pull bge-m3                 # belge aramasi (ders/hafiza) icin embedding
+  ollama pull nomic-embed-text       # pentest bilgi tabani (kb.py) icin
 fi
 
 echo ">> qwen3-hacker (ajan modeli) olusturuluyor..."
