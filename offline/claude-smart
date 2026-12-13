@@ -1,0 +1,56 @@
+#!/bin/zsh
+# Akilli Claude wrapper (claude / Claude alias'i bunu cagirir):
+# - Anthropic'e (gercek Claude) ulasiliyorsa  -> gercek Claude, normal ~/.claude ayarlari
+# - Ulasilamiyorsa (internet yok / Anthropic coktu) ya da OGG_OFFLINE=1 (claude-offline komutu)
+#     -> Mac'teki Qwen3.8 (Ollama :11434 <- LiteLLM gateway :4000 <- Claude Code), yalin ~/.claude-offline ayarlari
+#        + qwen-araclar MCP (ders_ara, hafiza_ara, net_doctor, screenshot, belge_oku, web_search ...)
+
+LLMGW_KEY_FILE="$HOME/.ogg-llmgw/master.key"
+OFFLINE_DIR="$HOME/.claude-offline"
+OFFLINE_CTX=131072           # qwen3-cc Modelfile num_ctx ile AYNI olmali (Claude Code bundan once ozetler)
+CLAUDE_BIN=/Users/ovguhan/.local/bin/claude
+
+anthropic_ok() { curl -s -o /dev/null --max-time 3 https://api.anthropic.com; }
+
+# Banner rengini kipkirmizi tut (auto-update sonrasi da) — sessiz, hizli
+[ -x "$HOME/.claude/hooks/banner-red.sh" ] && "$HOME/.claude/hooks/banner-red.sh" >/dev/null 2>&1
+# OGG acilis efekti (sadece interaktif terminalde, ~0.8 sn)
+[ -x "$HOME/.claude/hooks/ogg-intro.sh" ] && "$HOME/.claude/hooks/ogg-intro.sh" "$@"
+
+if [ -z "$OGG_OFFLINE" ] && anthropic_ok; then
+  unset ANTHROPIC_BASE_URL
+  exec "$CLAUDE_BIN" "$@"
+fi
+
+echo -e "\033[1;31m☠ CEVRIMDISI MOD\033[0m — gercek Claude'a ulasilamiyor; Mac'teki Qwen3.8 devrede." >&2
+echo -e "\033[0;90m  Ilk mesaj ~30 sn surer (model talimatlari okuyor), sonraki mesajlar birkac saniye. Donmadi, bekle.\033[0m" >&2
+
+# 1) Ollama ayakta mi
+if ! curl -s -m 2 http://127.0.0.1:11434/api/version >/dev/null 2>&1; then
+  brew services start ollama >/dev/null 2>&1 || (ollama serve >/dev/null 2>&1 &)
+  for i in {1..20}; do curl -s -m 2 http://127.0.0.1:11434/api/version >/dev/null 2>&1 && break; sleep 1; done
+fi
+# 2) Gateway (LaunchAgent com.ogg.llmgw) ayakta mi
+if ! curl -s -m 2 http://127.0.0.1:4000/health/liveliness >/dev/null 2>&1; then
+  launchctl kickstart -k "gui/$(id -u)/com.ogg.llmgw" >/dev/null 2>&1
+  for i in {1..40}; do curl -s -m 2 http://127.0.0.1:4000/health/liveliness >/dev/null 2>&1 && break; sleep 1; done
+fi
+if [ ! -s "$LLMGW_KEY_FILE" ]; then echo "!! gateway anahtari yok: $LLMGW_KEY_FILE" >&2; exit 1; fi
+
+export CLAUDE_CONFIG_DIR="$OFFLINE_DIR"
+export ANTHROPIC_BASE_URL="http://127.0.0.1:4000"
+export ANTHROPIC_AUTH_TOKEN="$(cat "$LLMGW_KEY_FILE")"
+unset ANTHROPIC_API_KEY
+export ANTHROPIC_MODEL=qwen3-cc ANTHROPIC_SMALL_FAST_MODEL=qwen3-cc
+export ANTHROPIC_DEFAULT_OPUS_MODEL=qwen3-cc ANTHROPIC_DEFAULT_SONNET_MODEL=qwen3-cc ANTHROPIC_DEFAULT_HAIKU_MODEL=qwen3-cc
+export CLAUDE_CODE_MAX_CONTEXT_TOKENS=$OFFLINE_CTX CLAUDE_CODE_MAX_OUTPUT_TOKENS=8192 MAX_THINKING_TOKENS=0
+export CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1 DISABLE_AUTOUPDATER=1 DISABLE_TELEMETRY=1 DISABLE_ERROR_REPORTING=1
+export API_TIMEOUT_MS=1800000
+# Modeli Claude Code acilirken ARKA PLANDA yukle (ilk mesajda yukleme beklenmesin); 30 dk bellekte kalsin.
+curl -s -m 120 http://127.0.0.1:11434/api/generate \
+  -d "{\"model\":\"qwen3-cc\",\"keep_alive\":\"30m\",\"options\":{\"num_ctx\":$OFFLINE_CTX}}" >/dev/null 2>&1 &!
+# --setting-sources user : yalniz ~/.claude-offline ayarlari (ev klasorundeki ~/.claude/settings.json'daki kancalar,
+#   eklentiler, efor ayari offline'a KARISMASIN — her mesaji yavaslatiyordu)
+# --tools : yerel modele yalniz temel araclar (alt-ajan, zamanlayici vb. tarifleri her istekte binlerce token yiyordu);
+#   qwen-araclar MCP araclari (ders_ara, hafiza_ara, net_doctor ...) bundan etkilenmez.
+exec "$CLAUDE_BIN" --setting-sources user --tools "Bash,Read,Edit,Write,Skill,AskUserQuestion,NotebookEdit" "$@"

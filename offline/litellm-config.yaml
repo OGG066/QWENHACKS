@@ -1,0 +1,29 @@
+# OGG LLM GATEWAY — Claude Code icin qwen3-cc (Qwen3.8 27B, 128k ctx, think kapali)
+model_list:
+  # ---- Claude Code'un istedigi model adlari -> qwen3-cc ----
+  - model_name: claude-opus-5
+    litellm_params: {model: ollama_chat/qwen3-cc, api_base: http://127.0.0.1:11434, num_ctx: 131072, think: false, keep_alive: 30m, timeout: 1200}
+  - model_name: claude-sonnet-5
+    litellm_params: {model: ollama_chat/qwen3-cc, api_base: http://127.0.0.1:11434, num_ctx: 131072, think: false, keep_alive: 30m, timeout: 1200}
+  - model_name: claude-haiku-4-5-20251001
+    litellm_params: {model: ollama_chat/qwen3-cc, api_base: http://127.0.0.1:11434, num_ctx: 131072, think: false, keep_alive: 30m, timeout: 1200}
+  - model_name: qwen3-cc
+    litellm_params: {model: ollama_chat/qwen3-cc, api_base: http://127.0.0.1:11434, num_ctx: 131072, think: false, keep_alive: 30m, timeout: 1200}
+  # ---- catch-all: taninmayan model adi -> qwen3-cc ----
+  - model_name: "*"
+    litellm_params: {model: ollama_chat/qwen3-cc, api_base: http://127.0.0.1:11434, num_ctx: 131072, think: false, keep_alive: 30m, timeout: 1200}
+  # ---- duz sohbet/HACKNET icin (persona + thinking acik) ----
+  - model_name: qwen3-hacker
+    litellm_params: {model: ollama_chat/qwen3-hacker, api_base: http://127.0.0.1:11434, timeout: 1200}
+  - model_name: glm
+    litellm_params: {model: ollama_chat/glm, api_base: http://127.0.0.1:11434, timeout: 1200}
+  - model_name: mistral
+    litellm_params: {model: ollama_chat/mistral, api_base: http://127.0.0.1:11434, timeout: 1200}
+
+litellm_settings:
+  drop_params: true
+  request_timeout: 1200
+  num_retries: 1
+
+general_settings:
+  master_key: os.environ/LITELLM_MASTER_KEY

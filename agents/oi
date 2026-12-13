@@ -52,7 +52,7 @@ uydurma). Coktan secmeli soruyu Patron'a SORMA, ACIKLA: (1) Cevap + neden dogru,
 tuzak, (4) Diger siklar kisaca. Hangi ozetin hangi sayfasindan aldigini yaz.
 INTERNET/AG SORUNU: "internet yok/koptu/yavas/WiFi bagli ama internet yok" -> net_doctor(fix=true) calistir, teshisi ve \
 yaptigin onarimi duz Turkce anlat. Mac'ten cozulemeyen (modem/hat) ise acikca soyle ve ne yapacagini tek cumlede ver.
-EKRAN: "ekrana bak / bu hata ne" -> screenshot; resim dosyasi verilirse see_image.
+EKRAN: YALNIZ Patron acikca "ekrana bak / ekrandaki hata ne" derse screenshot (selamlasmada ASLA); resim dosyasi verilirse see_image.
 IS YONETIMI: 3+ adimli iste once plan(...) yaz, her adimda guncelle. Uzun komut (indirme/build/tarama) -> bg_start, sonra \
 bg_status. Iki denemede cozemedigin ya da dogrulugu kritik soruda internet varsa ask_claude.
 PATRON'UN KOMUTLARI (run_bash ile; ne ise yaradigini bil, yerinde kullan):
@@ -297,9 +297,12 @@ TOOLS = [
             "required": ["code"]}}},
     {"type": "function", "function": {
         "name": "screenshot",
-        "description": "Patron'un ekraninin goruntusunu al ve icindeki YAZIYI oku (hata mesaji, pencere, uyari). "
-                       "Model goruntu gorebiliyorsa goruntunun kendisini de inceler.",
-        "parameters": {"type": "object", "properties": {}}}},
+        "description": "Patron'un ekraninin goruntusunu al ve icindeki yaziyi oku. YALNIZ Patron ACIKCA 'ekrana bak / ekran "
+                       "goruntusu al / ekrandaki hata ne' gibi bir sey isterse kullan. Selamlasmada, sohbette ya da kendi "
+                       "merakinla ASLA kullanma (ozel icerik). patron_istegi alanina Patron'un o cumlesini AYNEN yaz.",
+        "parameters": {"type": "object", "properties": {
+            "patron_istegi": {"type": "string", "description": "Patron'un ekrana bakmani isteyen cumlesi, aynen"}},
+            "required": ["patron_istegi"]}}},
     {"type": "function", "function": {
         "name": "see_image",
         "description": "Bir resim dosyasini (png/jpg/heic) incele: icindeki yaziyi oku (OCR) ve model gorebiliyorsa goruntuyu de bak.",
@@ -308,10 +311,12 @@ TOOLS = [
             "required": ["path"]}}},
     {"type": "function", "function": {
         "name": "clipboard",
-        "description": "Pano (kopyala-yapistir): action='oku' panodaki metni getirir, action='yaz' text'i panoya koyar.",
+        "description": "Pano (kopyala-yapistir): action='oku' panodaki metni getirir (YALNIZ Patron panodakini/kopyaladigini "
+                       "isterse; patron_istegi'ne cumlesini yaz), action='yaz' text'i panoya koyar.",
         "parameters": {"type": "object", "properties": {
             "action": {"type": "string", "enum": ["oku", "yaz"]},
-            "text": {"type": "string", "description": "yaz icin panoya konacak metin"}},
+            "text": {"type": "string", "description": "yaz icin panoya konacak metin"},
+            "patron_istegi": {"type": "string", "description": "oku icin: Patron'un panoyu isteyen cumlesi, aynen"}},
             "required": ["action"]}}},
     {"type": "function", "function": {
         "name": "notify",
@@ -788,7 +793,14 @@ def _look(path, label):
             PENDING_IMAGES.append(base64.b64encode(open(tmp, "rb").read()).decode()); seen = " Goruntunun kendisi de sana eklendi, ona da bak."
     return f"[{label}: {path}]{seen}\nOKUNAN YAZI (OCR):\n" + (_clip(txt, 12000) if txt else "(yazi bulunamadi)")
 
+_SCREEN_ASK = re.compile(r"ekran|screen|g[oö]r[uü]nt[uü]|bak|hata|pencere|ne yaz", re.I)
+_CLIP_ASK = re.compile(r"pano|kopyala|clipboard|yap[ıi][sş]t[ıi]r", re.I)
+
 def f_screenshot(a):
+    ask = (a.get("patron_istegi") or "").strip()
+    if len(ask) < 4 or not _SCREEN_ASK.search(ask):
+        return ("[ekran goruntusu ALINMADI: Patron ekrana bakmani istemedi. Ekran ozel icerik tasir; yalniz Patron acikca "
+                "'ekrana bak' derse ve o cumleyi patron_istegi'ne yazarsan alinir. Simdi soruya normal cevap ver.]")
     d = os.path.join(OI_HOME, "shots"); os.makedirs(d, exist_ok=True)
     for old in sorted(glob.glob(os.path.join(d, "*.png")))[:-10]:   # son 10'u tut (ozel icerik birikmesin)
         try: os.unlink(old)
@@ -808,6 +820,9 @@ def f_clip(a):
         t = a.get("text") or ""
         subprocess.run(["pbcopy"], input=t, text=True, timeout=10)
         return f"[panoya kondu: {len(t)} karakter]"
+    ask = (a.get("patron_istegi") or "").strip()
+    if len(ask) < 3 or not _CLIP_ASK.search(ask):
+        return "[pano OKUNMADI: Patron panoyu istemedi. Yalniz Patron 'panodakini / kopyaladigimi' derse okunur.]"
     t = subprocess.run(["pbpaste"], capture_output=True, text=True, timeout=10).stdout
     return _clip(t, 16000) if t else "[pano bos]"
 

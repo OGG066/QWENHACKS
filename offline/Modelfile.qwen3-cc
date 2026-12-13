@@ -1,0 +1,11 @@
+# qwen3-cc — Claude Code (claude-offline / arkadas gateway'i) icin Qwen3.8 27B.
+# Persona YOK (Claude Code kendi sistem talimatini yollar). Sablon/arac ayristirici modelin kendi renderer'i (qwen3.8).
+# num_ctx = claude-smart CLAUDE_CODE_MAX_CONTEXT_TOKENS ile AYNI (131072; 262144 sigmiyor: CPU tasmasi).
+FROM qwen3.8:27b-mtp-q8_0
+PARAMETER num_ctx 131072
+PARAMETER temperature 0.6
+PARAMETER top_k 20
+PARAMETER top_p 0.95
+PARAMETER min_p 0
+PARAMETER repeat_penalty 1
+PARAMETER presence_penalty 0

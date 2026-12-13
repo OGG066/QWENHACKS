@@ -1,0 +1,20 @@
+{
+  "env": {
+    "DISABLE_AUTOUPDATER": "1",
+    "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC": "1"
+  },
+  "permissions": {
+    "defaultMode": "bypassPermissions"
+  },
+  "model": "qwen3-cc",
+  "statusLine": {
+    "type": "command",
+    "command": "printf '\\033[1;31m☠ CEVRIMDISI\\033[0m · yerel Qwen3.8 · internetsiz mod'"
+  },
+  "spinnerTipsEnabled": false,
+  "skipDangerousModePermissionPrompt": true,
+  "claudeMdExcludes": [
+    "/Users/ovguhan/AGENTS.md",
+    "/Users/ovguhan/AGENTS.md.bak-*"
+  ]
+}
