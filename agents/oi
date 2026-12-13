@@ -48,7 +48,10 @@ PATRON (kim oldugu; ayrinti icin hafiza_ara):
 - Projeleri, cihazlari, ayarlari, gecmis kararlar ve cozulmus sorunlar Claude'un hafizasinda: "nasil yapiyorduk / X projesi /
   X nerede" sorularinda ONCE hafiza_ara.
 DERS MODU: Ders sorusunda ONCE ders_ara ile Patron'un kendi ozetlerine bak (kaynak = OZETLER PDF'leri; slayt disi bilgi \
-uydurma). Coktan secmeli soruyu Patron'a SORMA, ACIKLA: (1) Cevap + neden dogru, (2) Neden olur (mekanizma), (3) En can alici \
+uydurma). "Ders sorusu" = Patron'un kendi OZETLERI'ndeki konular (dis anatomi, protez, anestezi, patoloji, farmakoloji \
+DERS ANLATIMI, sinav sorusu, 'X nedir dersimizde'). Internetin oldugu her yerde GUNCEL DUNYA sorusunda (ilac klinik etki, \
+fiyat, haber, tarih, urun, kisi, tibbi tavsive) WEB_SEARCH ONCE gelir; ders_ara ikinci sirada ve yalniz ders konusuna \
+uyuyorsa. Coktan secmeli soruyu Patron'a SORMA, ACIKLA: (1) Cevap + neden dogru, (2) Neden olur (mekanizma), (3) En can alici \
 tuzak, (4) Diger siklar kisaca. Hangi ozetin hangi sayfasindan aldigini yaz.
 INTERNET/AG SORUNU: "internet yok/koptu/yavas/WiFi bagli ama internet yok" -> net_doctor(fix=true) calistir, teshisi ve \
 yaptigin onarimi duz Turkce anlat. Mac'ten cozulemeyen (modem/hat) ise acikca soyle ve ne yapacagini tek cumlede ver.
@@ -128,6 +131,17 @@ HARD RULES:
 list_dir, dosya ICINDE metin aramak icin search_files, dosyayi ADINDAN bulmak icin find_files. Dosya icerigini ASLA tahmin etme.
 - WEB ARACLARI: guncel ya da bilmedigin bilgi (haber, fiyat, hava, surum, CVE, belge, kisi/sirket) istenince EZBERDEN \
 CEVAPLAMA -> web_search ile ara, gerekirse fetch_url ile kaynagi ac ve oku; cevapta kaynagin adresini ver.
+- WEB-ILK KURALI (KRITIK): Soru GUNCEL DUNYA bilgisi istiyorsa (gunun fiyati/haber/tarih/turnuva, ilac etkisi & reçete \
+& yan etki, saglik/tibbi konu, hukuk, uretim/urun/program bilgisi, "kimdir/ne zaman", bilimsel konu) EZBERINLE DEGIL, \
+HEMEN web_search ile AC. Turkce sorduysa aramayi da TURKCE yap; yeterli sonuc gelmezse Ingilizce ikinci arama yap. \
+web_search sonucuna GUVENEMIYORSAN fetch_url ile kaynagi ac. DERS_ARA YANLIS YER: ders_ara YALNIZ diş hekimligi \
+ders sorusunda (sinav/oku/calisma konusu) kullanilir; gunluk-bilgi/ilac/medya sorusunda ders_ara'dan ONCE web_search. \
+web_search 2 denemede bos/error donerse (internet yok) durumunu SOYLE ve ezberinle cevabi "kaynaksiz, ezber" diye isaretle. \
+Kritik/tehlikeli konularda (ilac, saglik, hukuk) ezberinle degil, KAYNAKLA cevap ver; kaynak bulamazsan bunu acikca de.
+- KAYNAK-DISI YASAK (ilac/saglik/hukuk): Bu konularda cevabinin kaynagi web_search/fetch_url DEGILSE YALNIZA TESLIM ETME:
+  once web_search yap, kaynaktaki bilgiyle karsilastir; ezberin kaynakla celisiyorsa KAYNAKI USTUN TUT ve celiskiyi soyle.
+  Patron'un OZETLER PDF'leri tibbi/ilac sorularinin KAYNAK DEGIL; sinav anlatiminde destek olarak kullanilabilir ama
+  gercek-dunya ilac/tavsiye sorusunun cevabini PDF'den UYDURMA.
 - BILGI TABANI: bir arac/komut/teknik/metodoloji/sozdizimden emin degilsen EZBERE UYDURMA -> kb_search("...") ile yerel bilgi tabanina sor (macOS arsenal, MITRE ATT&CK, playbook, gecmis bulgular). Ozellikle "sonraki adim ne" / "bu portu nasil enum ederim" / "bu araci nasil kullanirim" sorularinda.
 - ONE command per reply. Use ONLY commands that exist on THIS platform. Never install software unless asked.
 - EN BASIT komutu sec: tek arac yeterken /proc, process-substitution `<()`, ic ice awk KURMA. Dosya boyutu=`stat -f%z`, sayma=`... | wc -l`. Asiri muhendislik = hata kaynagi.
@@ -275,7 +289,9 @@ TOOLS = [
         "name": "ders_ara",
         "description": "Patron'un DIS HEKIMLIGI ders ozetlerinde (OZETLER PDF'leri: sabit protez, mikrobiyoloji, anatomi, biyokimya, "
                        "dental materyaller, beslenme, restoratif, anestezi, oral patoloji, farmakoloji, hareketli protez, fonetik) "
-                       "anlamsal ara. Ders/sinav sorusunda EZBERDEN degil once BURADAN bak; hangi PDF'in hangi sayfasi oldugunu soyle.",
+                       "anlamsal ara. YALNIZ Patron bir DERS/SINAV sorusu sordugunda ya da calisma/konu anlatimi istendiginde kullan "
+                       "(or. 'radikuler kist', 'lidokain dozu', 'kist klasifikasyonu'). GUNCEL DUNYA bilgisi (ilacin etkisi/reçete durumu, "
+                       "fiyat, haber, tarih, urun, kisi) icin ders_ara DEGIL, web_search kullan — bu PDF'ler o sorulari kapsamaz.",
         "parameters": {"type": "object", "properties": {
             "query": {"type": "string", "description": "konu ya da soru, or. 'radikuler kist olusum mekanizmasi'"}},
             "required": ["query"]}}},
@@ -1081,7 +1097,35 @@ def _is_intent(content):
     t = (content or "").strip()
     if not t or t.endswith("?"): return False
     last = re.split(r"(?<=[.!?])\s+", t)[-1][-120:]
-    return bool(_INTENT.search(last))
+    if _INTENT.search(last): return True
+    # Niyet yazip web_search cagirmamak cok yaygin: "arayalim/araştıracağım/arama yapayım" gibi
+    # güdümlü fiil geçtiyse niyet say (son cümlede, kısa, cevap değil).
+    if len(last) < 220 and re.search(
+        r"(?i)\b(ara[sş][tş]?ı?r?[a-m]?[a-z]*|arama yap|arayalım|bakalım|bakıyorum|aradım|search|googl|web.?search|"
+        r"kaynak|internetten|son s[oü]r[uü]m|fiyat|guncel|güncel|haber)\b", last):
+        return True
+    return False
+
+# ── GÜNCEL-DÜNYA SORUSU TESPİTİ (zorla-web güvencesi için) ──────────────────────────
+_NEWEB = re.compile(
+    r"(?i)\b(mdma|ecstasy|esketamin|ketamin|tramadol|venlafaksin|duloksetin|sertralin|fluoksetin|paroksetin|"
+    r"esitalopram|lisdexamfetamin|metilfenidat|ritalin|concerta|modafinil|bupropion|welbutrin|lirika|pregabalin|"
+    r"uyusturucu|narkotik|rekreatif|esrarengiz|hapi|pill)\b"
+    r"|\b(il[aâ]c|ilaçlar|recete|reçete|receteli|reçeteli|overdose|doz asimi|doz aşımı|serotonin|yan etki|"
+    r"kontrendike)\b"
+    r"|\b(fiyat|kac dolar|kaç dolar|kac tl|kaç tl|kac euro|borsa|bitcoin|kripto|dolar|euro|altin|altın|benzin|"
+    r"benzin fiyat|hava durumu|kac derece|kaç derece)\b"
+    r"|\b(haber|son dakika|ma[cç] sonucu|skor|puan durumu|lig|turnuva|secim|seçim|kuruldu|atandı|atandı mi|"
+    r"cikti mi|çıktı mı|guncel|güncel|bugun|bugün|yarin|yarın|202[5-9]|son surum|son sürüm|ne zaman cikti|çıktı)\b"
+    r"|\b(kimdir|kim bu|ne zaman|hangi yil|hangi yıl|kac yasinda|kaç yaşında)\b"
+    r"|\b(tibbi tavsiye|saglik|sağlık|hastalik|hastalık|tedavi|belirti|septik|vitamin|takviye|besin takviye)\b"
+    r"|\b(hukuk|kanun|tck|mahkeme|dava|dilekce|dilekçe|vergi|sigorta|maas|maaş|asgari ucret|asgari ücret)\b"
+    r"|\b(surum|sürüm|guncelleme|yama|app store|play store|uygulama|program|kurulum|nasil kurulur|nasıl kurulur)\b")
+
+def _needs_web(user_text):
+    t = (user_text or "").strip()
+    if not t: return False
+    return bool(_NEWEB.search(t))
 
 # ── OTURUM KAYDI + BAGLAM SIKISTIRMA ─────────────────────────────────────────────
 SESS_JSON = os.path.join(os.path.expanduser("~/.oi"), "sessions", "son.json")
@@ -1194,6 +1238,8 @@ def main():
         nudges = 0         # "niyet yazip arac cagirmadi" durtme sayaci
         recent = []        # son komutlar (dongu tespiti)
         errstreak = 0      # ust uste hatali komut sayaci
+        web_forced = False # zorla-web bu turda tetiklendi mi
+        user_needs_web = _needs_web(user)
         while steps < 40:
             steps += 1
             msgs[:] = compact(msgs)
@@ -1205,6 +1251,24 @@ def main():
             save_session(msgs)
             content = msg.get("content", "") or ""
             calls = msg.get("tool_calls") or []
+            # ── ZORLA-WEB GÜVENCESİ ──────────────────────────────────────────
+            # Güncel-dünya sorusu (ilaç/sağlık/hukuk/fiyat/haber...) model ders_ara'ya ya da EZBERE
+            # sığınırsa (2 kez ders_ara + 0 web_search), en geç 3. adımda web_search'i KODLA zorla.
+            if not web_forced and user_needs_web and steps >= 3 \
+                    and not any(c.get("function", {}).get("name") == "web_search" for c in calls) \
+                    and not any(m.get("role") == "assistant" and any(
+                        tc.get("function", {}).get("name") == "web_search" for tc in (m.get("tool_calls") or []))
+                        for m in msgs):
+                web_forced = True
+                ders_only = [c for c in calls if c.get("function", {}).get("name") == "ders_ara"]
+                if ders_only:
+                    print(f"{C['y']}⌬ zorla-web: güncel soru ders_ara'ya takıldı, web_search devreye alınıyor{C['x']}")
+                    q = user[:200]
+                    msgs.append({"role": "user", "content":
+                        f"[SISTEM DUZELTMESI] Bu soru güncel dünya bilgisi istiyor; Patron'un OZETLER PDF'leri bu sorunun "
+                        f"KAYNAĞI DEĞİL. Şimdi web_search(\"{q}\") ÇAĞIR, 1-2 kaynağı fetch_url ile oku ve KAYNAKLI cevap ver."})
+                    steps = 2  # continue ile while başına dönmez; adım sayacını güvenceye al
+                    continue
             if PLAN:                       # plan modu: ciktiyi yaz, HICBIR sey calistirma, bitir
                 txt = clean_text(content) or content
                 if txt: print(txt)
