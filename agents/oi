@@ -90,10 +90,12 @@ class _UI:
         with self._lk:
             sig = (h, w, len(self.lines), len(self.buf), id(self.conf_active),
                    self.status, self.busy, len(self.que))
-            if getattr(self, "_sig", None) == sig: return
+            unchanged = getattr(self, "_sig", None) == sig
             self._sig = sig
+        changed = self.drain_worker_events()   # ONCE kuyruk bosalt: yeni mesaj gelirse imza farki kesin artsin
+        # Yeni worker verisi yoksa ve imza degismediyse cizimi atla (imza ZATEN guncellendi).
+        if unchanged and not changed: return
         self.scr.erase()
-        self.drain_worker_events()
         # ── ust durum seridi ──
         st = (" ☠ QWEN · " + (self.status or "calisiyor")) if self.busy else " ☠ QWEN · hazir — Patron"
         if self.que: st += f" · kuyruk:{len(self.que)}"
@@ -102,8 +104,18 @@ class _UI:
             self.scr.addnstr(0, 0, st[:w-1], w-1)
             self.scr.attroff(curses.A_BOLD | curses.color_pair(7))
         except Exception: pass
+        # ── input bar (adaptif): prompt+yazilan metni satirlara bol, bar buyudukce chat kisilir ──
+        d = self.conf_active
+        pr = ("▸ [Enter=EVET / h=HAYIR] ▶ " + (d["q"] if d else "")) if d \
+             else ("❯ [%d kuyrukta] " % len(self.que) if self.que else "❯ ")
+        full = pr + self.buf
+        bw = max(1, w - 1)
+        # sert bolme: 1:1 karakter haritasi (bosluklar bozulmaz, imlec konumu hep dogru)
+        bar_wrapped = [full[i:i + bw] for i in range(0, len(full), bw)] or [""]
+        max_bar = max(1, min(12, h - 3))            # ustte chat'e en az 1+ayrac satir kalsin
+        bar_h = max(1, min(len(bar_wrapped), max_bar))
         # ── chat penceresi (ustte akan mesajlar) ──
-        vis_h = max(1, h - 3)
+        vis_h = max(1, h - bar_h - 2)
         wrapped = []
         for t, c in self.lines[-500:]:
             wrapped.extend((l, c) for l in self._wrap(t, w - 1))
@@ -115,16 +127,14 @@ class _UI:
             try: self.scr.addnstr(row, 0, t[:w-1], w-1, attr)
             except Exception: pass
             row += 1
-        # ── ayrac + alt input bar ──
-        d = self.conf_active
-        pr = ("▸ [Enter=EVET / h=HAYIR] ▶ " + (d["q"] if d else "")) if d \
-             else ("❯ [%d kuyrukta] " % len(self.que) if self.que else "❯ ")
-        line = pr + self.buf
+        # ── ayraç + bar satirlarini en alta bas (imlec her zaman son satirda gorunur) ──
+        show = bar_wrapped[-bar_h:]
         try:
             self.scr.attron(curses.color_pair(9) | curses.A_BOLD)
-            self.scr.addnstr(h-1, 0, line[:w-1], w-1)
+            for i, bl in enumerate(show):
+                self.scr.addnstr(h - bar_h + i, 0, bl[:bw], bw)
             self.scr.attroff(curses.color_pair(9) | curses.A_BOLD)
-            self.scr.move(h - 1, min(len(line), w - 1))
+            self.scr.move(h - 1, min(len(show[-1]), bw))
         except Exception: pass
         self.scr.refresh()
     def finish_conf(self, val):
@@ -1221,6 +1231,7 @@ def chat(msgs):
     # repeat_penalty 1.0: Qwen onerisi. Eskiden 1.3'tu; modelin kendi presence_penalty'siyle (1.5) ust uste binip
     # arac cagrisi sozdizimini (tekrarlanan <function>/<parameter> etiketleri) bozuyordu -> Ollama 500 + sacma cikti.
     payload = {"model": MODEL, "messages": msgs, "stream": False, "think": THINK,
+               "keep_alive": os.environ.get("OI_KEEPALIVE", "30m"),
                "options": {"num_ctx": int(os.environ.get("OI_CTX", "65536")), "temperature": 0.2, "top_p": 0.9,
                            "num_predict": 4096, "repeat_penalty": 1.0}}
     if not PLAN:                       # PLAN modunda arac YOK -> model duz plan yazar, icra olmaz
