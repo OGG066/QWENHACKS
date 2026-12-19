@@ -29,7 +29,7 @@ Internet yok ya da gercek Claude'a ulasilamiyor. Bu surede Patron'u SEN idare ed
 - PDF / Word okumak -> `belge_oku` (yerlesik Read PDF'i yerel modele aktaramaz).
 - Webde arama -> `web_search`, sayfa okuma -> `fetch_url` (yerlesik WebSearch bu modda calismaz). Internet tamamen yoksa ezberden
   cevap verirken bunu belirt.
-- Uzun is bitince -> `notify` ("BITTI PATRON"). Kalici bulgu -> `remember`, gecmis bulgu -> `recall`.
+- Uzun is bitince -> `notify` ("BITTI PATRON"). Linux kutusuci bulgu -> `remember`, gecmis bulgu -> `recall`.
 
 ## Calisma
 - Yerel model tek: alt-ajan (Task/Agent) ACMA, isi kendin sirayla yap. Cok buyuk dosyayi parca parca oku.

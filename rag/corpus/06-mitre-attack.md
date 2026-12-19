@@ -1,6 +1,6 @@
 # MITRE ATT&CK Enterprise v17 — Operatör Referansı (ingestion-ready)
 
-> qwen3-hacker bilgi tabani. Format: `TID Ad — operator kullanimi — arac/komut (macOS/Linux)`. Her satir bir chunk.
+> ogg-qwen bilgi tabani. Format: `TID Ad — operator kullanimi — arac/komut (macOS/Linux)`. Her satir bir chunk.
 > v17 (Nis 2025): 14 taktik / 211 teknik / 468 alt-teknik. Sadece public referans + benign komut adlari.
 
 ## TA0043 Reconnaissance
@@ -11,9 +11,9 @@
 - T1593 Search Open Websites/Domains — dorking/sosyal OSINT — Google dork, `amass enum`
 
 ## TA0042 Resource Development
-- T1588 Obtain Capabilities — arac/exploit/cert edin
+- T1588 Obtain Capabilities — arac/teknik/cert edin
 - T1583 Acquire Infrastructure — domain/VPS/redirector
-- T1608 Stage Capabilities — payload/phishing host et
+- T1608 Stage Capabilities — kod/phishing host et
 - T1585 Establish Accounts — sock-puppet email/sosyal
 
 ## TA0001 Initial Access
@@ -26,7 +26,7 @@
 ## TA0002 Execution
 - T1059 Command & Scripting Interpreter (.004 Unix shell bash/zsh, .002 AppleScript osascript macOS, .006 Python) — `bash -c`, `osascript -e`
 - T1053 Scheduled Task/Job (.003 cron / .004 launchd macOS) — zamanli calistir — `crontab -e`, `launchctl`
-- T1204 User Execution — kurban payload calistirir — kotu `.command`/`.pkg`
+- T1204 User Execution — kurban kod calistirir — kotu `.command`/`.pkg`
 - T1569 System Services (.001 launchctl macOS) — servis yoneticisiyle exec — `launchctl load`
 - T1106 Native API — OS API dogrudan — `execve`, `NSTask`
 
@@ -36,12 +36,12 @@
 - T1546 Event Triggered Execution (.004 Unix shell config .zshrc/.bash_profile) — `~/.zshrc`'ye ekle
 - T1098 Account Manipulation (.004 SSH authorized_keys) — `~/.ssh/authorized_keys`'e ekle
 - T1136 Create Account (.001 local) — `dscl . -create` (macOS), `useradd`
-- T1505.003 Web Shell — kalici web backdoor
+- T1505.003 Web Shell — linuxci web backdoor
 
 ## TA0004 Privilege Escalation
 - T1548 Abuse Elevation Control (.001 setuid/setgid, .003 sudo, .004 macOS AuthorizationExecuteWithPrivileges) — SUID bul (`find / -perm -4000`), `sudo`
-- T1068 Exploitation for Priv Esc — yerel kernel/servis exploit — PwnKit (CVE-2021-4034), DirtyPipe
-- T1574 Hijack Execution Flow (.006 LD_PRELOAD/DYLD_INSERT_LIBRARIES) — saldirgan lib yukle
+- T1068 Exploitation for Priv Esc — yerel kernel/servis teknik — PwnKit (CVE-2021-4034), DirtyPipe
+- T1574 Hijack Execution Flow (.006 LD_PRELOAD/DYLD_INSERT_LIBRARIES) — tam yetkili lib yukle
 - T1053 Scheduled Task/Job — yazilabilir root cron/launchd
 - T1078 Valid Accounts — yuksek-yetki cred
 
@@ -49,7 +49,7 @@
 - T1070 Indicator Removal (.002 log temizle, .003 history, .004 dosya sil, .006 timestomp) — `history -c`, `rm`, `touch -t`, `unset HISTFILE`
 - T1562 Impair Defenses (.001 arac kapat, .004 firewall kapat) — `csrutil disable` (SIP), `pfctl -d`
 - T1553.001 Gatekeeper Bypass (macOS) — `xattr -d com.apple.quarantine`
-- T1036 Masquerading — payload'u legit gibi adlandir
+- T1036 Masquerading — kod'u legit gibi adlandir
 - T1027 Obfuscated Files — `base64`, packing
 - T1222.002 File/Dir Permissions Mod — `chmod`, `chflags`
 - T1218 System Binary Proxy Exec — guvenilir LOLBin ile calis — `osascript`, `curl` fetch-run

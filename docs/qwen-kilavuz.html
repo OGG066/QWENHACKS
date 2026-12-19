@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<title>QWEN HACKER — Kullanma Kılavuzu</title>
+<title>QWEN — Kullanma Kılavuzu</title>
 <style>
   @page { size: A4; margin: 14mm 13mm; }
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact; box-sizing: border-box; }
@@ -68,11 +68,11 @@
   <div class="cover">
     <div class="skull">&#9760;</div>
     <div class="brand">O G G 0 6 6</div>
-    <h1>QWEN HACKER</h1>
+    <h1>QWEN</h1>
     <div class="sub">KULLANMA KILAVUZU</div>
-    <div class="tag">Yerel · sansürsüz · offline macOS pentest süper-ajanı. Hangi komut ne yaptırır, qwen'le nasıl konuşulur, macOS'tan ne hack yapılır — hepsi bu rehberde.</div>
+    <div class="tag">Yerel · sansürsüz · offline macOS sistem testi süper-ajanı. Hangi komut ne yaptırır, qwen'le nasıl konuşulur, macOS'tan ne hack yapılır — hepsi bu rehberde.</div>
     <div class="meta">
-      model: <b>qwen3-hacker</b> (Qwen3.6-abliterated 35B) &nbsp;·&nbsp; motor: <b>oi</b> (native tool-calling)<br>
+      model: <b>ogg-qwen</b> (Qwen3.6-abliterated 35B) &nbsp;·&nbsp; motor: <b>oi</b> (native tool-calling)<br>
       sürüm: <b>GOD-MODE</b> &nbsp;·&nbsp; 2026-10-13 &nbsp;·&nbsp; yalnızca kendi cihaz/ağ/lab, yetkili kullanım
     </div>
   </div>
@@ -83,13 +83,13 @@
     <p class="lead">Terminalde bu komutlar her yerde hazır. Temel ayrım: <b class="kg">yapan</b> (ajan, komut çalıştırır) vs <b class="kd">konuşan</b> (saf sohbet).</p>
     <table>
       <tr><th style="width:92px">Komut</th><th style="width:70px">Tip</th><th>Ne yapar</th></tr>
-      <tr><td class="c0">qwen</td><td>GOD ajan</td><td>En genel komut. <b>Otonom</b> (onaysız): kod yazar+çalıştırır, hack atar, HACKNET sürer, gerçek tarar, görevi uçtan uca bitirir. <span class="d">Örn: <code>qwen "pasa02 agini kir"</code></span></td></tr>
+      <tr><td class="c0">qwen</td><td>GOD ajan</td><td>En genel komut. <b>Otonom</b> (onaysız): kod yazar+çalıştırır, sistem testi yurutar, KNETS sürer, gerçek tarar, görevi uçtan uca bitirir. <span class="d">Örn: <code>qwen "pasa02 agini kir"</code></span></td></tr>
       <tr><td class="c0">qwena</td><td>ajan</td><td>Aynı güç ama <b>her komutta onay sorar</b> (Enter=evet / h=hayır). Riskli/geri dönülmez işte güvenli mod.</td></tr>
       <tr><td class="c0">qplan</td><td>plan</td><td>Ne yapacağını <b>adım adım gösterir, HİÇBİR ŞEY çalıştırmaz.</b> Otonom koşturmadan önce planı incele. <span class="d"><code>qplan "X agini nasil kirarsin"</code></span></td></tr>
-      <tr><td class="c0">qc</td><td>sohbet</td><td>qwen3-hacker ile <b>saf sohbet</b> — soru sorarsın, anlatır; çalıştırmaz. Bilgi/akıl için.</td></tr>
-      <tr><td class="c0">qd</td><td>sohbet</td><td>Düz darkllm sohbet (Qwen3.6-35b, hacker katmanı olmadan). Genel sansürsüz sohbet.</td></tr>
+      <tr><td class="c0">qc</td><td>sohbet</td><td>ogg-qwen ile <b>saf sohbet</b> — soru sorarsın, anlatır; çalıştırmaz. Bilgi/akıl için.</td></tr>
+      <tr><td class="c0">qd</td><td>sohbet</td><td>Düz darkllm sohbet (Qwen3.6-35b, uzman katmanı olmadan). Genel sansürsüz sohbet.</td></tr>
       <tr><td class="c0">oi</td><td>ajan</td><td>Ajan motoru (interaktif). <code>oi</code> onaylı; <code>OI_AUTO=1 oi</code> otonom; <code>oi "tek soru"</code> tek seferlik. (qwen/qwena bunu sarar.)</td></tr>
-      <tr><td class="c0">hn &lt;araç&gt;</td><td>köprü</td><td>HACKNET cephane köprüsü — doğrudan sen de çağırabilirsin: <code>hn wifi</code> (ağ tara), <code>hn net</code> (cihazlar), <code>hn ports &lt;ip&gt;</code>, <code>hn vuln &lt;ip&gt;</code>…</td></tr>
+      <tr><td class="c0">hn &lt;araç&gt;</td><td>köprü</td><td>KNETS cephane köprüsü — doğrudan sen de çağırabilirsin: <code>hn wifi</code> (ağ tara), <code>hn net</code> (cihazlar), <code>hn ports &lt;ip&gt;</code>, <code>hn vuln &lt;ip&gt;</code>…</td></tr>
       <tr><td class="c0">wifikir "SSID"</td><td>tek-atış</td><td>Tek komut wifi kır: tara → handshake yakala → kır → şifreyi yaz.</td></tr>
       <tr><td class="c0">aisaldir "SSID"</td><td>tek-atış</td><td>AI otopilot: tara+yakala + hedefe özel akıllı wordlist + kır.</td></tr>
       <tr><td class="c0">wifipw &lt;SSID&gt;</td><td>yardımcı</td><td>KAYITLI ağın şifresini Keychain'den anında çek (kendi ağların; kırma gerekmez).</td></tr>
@@ -116,12 +116,12 @@
       <tr><th style="width:110px">Araç</th><th>Ne yapar</th></tr>
       <tr><td class="c0">wifi_scan</td><td>Çevredeki ağları GERÇEK tarar (SSID/kanal/BSSID/sinyal). SSID uydurmaz.</td></tr>
       <tr><td class="c0">wifi_crack</td><td>Verilen SSID'i tek adımda kırar (tara+handshake+kır+şifre).</td></tr>
-      <tr><td class="c0">ai_attack</td><td>AI otopilot wifi: hedefe özel akıllı wordlist (isim/doğum/tel) + kır.</td></tr>
+      <tr><td class="c0">ai_teknik</td><td>AI otopilot wifi: hedefe özel akıllı wordlist (isim/doğum/tel) + kır.</td></tr>
       <tr><td class="c0">net_scan / port_scan</td><td>Ağdaki cihazları / bir IP'deki portları tarar.</td></tr>
       <tr><td class="c0">run_bash</td><td>Genel kaçış kapısı: herhangi bir kabuk komutu (nmap, nuclei, hashcat… hepsi buradan).</td></tr>
       <tr><td class="c0">remember</td><td>Kalıcı bulgu kaydeder (kırılan şifre, canlı host, açık port, kimlik). Yeni oturumda geri yüklenir.</td></tr>
       <tr><td class="c0">recall</td><td>Geçmiş oturumlardan kaydettiklerini getirir/arar.</td></tr>
-      <tr><td class="c0">kb_search</td><td>Yerel bilgi tabanında arar (macOS arsenal, MITRE ATT&amp;CK, pentest playbook). Emin değilse ezbere atmaz, buraya bakar.</td></tr>
+      <tr><td class="c0">kb_search</td><td>Yerel bilgi tabanında arar (macOS arsenal, MITRE ATT&amp;CK, sistem testi playbook). Emin değilse ezbere atmaz, buraya bakar.</td></tr>
     </table>
     <div class="ex"><b class="kg">Güvence:</b> qwen gerçek çıktı görmeden "yaptım" demez; komut hata verirse okur, düzeltir, tekrar dener. SSID/IP/tarama sonucu UYDURMAZ.</div>
   </div>
@@ -133,7 +133,7 @@
     <table>
       <tr><th style="width:118px">Alan</th><th>Araçlar &amp; ne yapar</th></tr>
       <tr><td class="c0">Recon / tarama</td><td>nmap · rustscan · masscan · naabu · subfinder · dnsx · katana · amass · httpx — ağ + saldırı yüzeyi haritalama, port/servis/subdomain keşfi.</td></tr>
-      <tr><td class="c0">Web saldırı</td><td>nuclei (CVE/misconfig) · ffuf/feroxbuster/gobuster (içerik fuzz) · sqlmap (SQLi) · dalfox (XSS) · nikto · whatweb — tam web pentest döngüsü.</td></tr>
+      <tr><td class="c0">Web saldırı</td><td>nuclei (CVE/misconfig) · ffuf/feroxbuster/gobuster (içerik fuzz) · sqlmap (SQLi) · dalfox (XSS) · nikto · whatweb — tam web sistem testi döngüsü.</td></tr>
       <tr><td class="c0">Parola kırma</td><td>hashcat (Metal GPU) · john · hydra · medusa — offline hash + online login brute.</td></tr>
       <tr><td class="c0">WiFi</td><td>tara + pasif handshake yakala (native) + kır (hashcat/aircrack). <code>hn wifi</code> / <code>wifikir</code> / <code>aisaldir</code>.</td></tr>
       <tr><td class="c0">Exploit DB</td><td>searchsploit — offline Exploit-DB arama.</td></tr>
@@ -150,7 +150,7 @@
     <h3>Kalıcı hafıza</h3>
     <p>Bir şey bulduğunda (şifre, host, port, kimlik) <code>remember</code> ile kaydeder; dosya: <code>~/.oi/memory/engagement.md</code>. Yeni oturumda açılışta geri yüklenir ("⌬ hafiza yuklendi"). Böylece bildiğini tekrar taramaz, kaldığı yerden devam eder.</p>
     <h3>RAG bilgi tabanı</h3>
-    <p>82 parçalık yerel bilgi tabanı (<code>~/.oi/kb_index.json</code>): macOS arsenal, MITRE ATT&amp;CK v17, tam pentest playbook (enum/web/privesc/AD/pivot karar mantığı). qwen emin olmadığında <code>kb_search</code> ile buraya bakar — ezberden değil kaynaktan konuşur. Güncellemek: <code>python3 ~/Github/QWENHACKS/rag/kb.py build</code>.</p>
+    <p>82 parçalık yerel bilgi tabanı (<code>~/.oi/kb_index.json</code>): macOS arsenal, MITRE ATT&amp;CK v17, tam sistem testi playbook (enum/web/privesc/AD/pivot karar mantığı). qwen emin olmadığında <code>kb_search</code> ile buraya bakar — ezberden değil kaynaktan konuşur. Güncellemek: <code>python3 ~/Github/OGG-QWEN/rag/kb.py build</code>.</p>
     <div class="ex"><b class="kg">Sonuç:</b> qwen bir oturumda SMB sorusunu bilgi tabanından yanıtlayıp, aynı anda hafızasından önceki hedefin IP'sini hatırlayabiliyor — ikisi tek akışta.</div>
   </div>
 
@@ -158,7 +158,7 @@
   <div class="sec">
     <h2><span class="n">06</span>ÖRNEK OTURUMLAR</h2>
     <div class="ex"><div class="q">qwen "ev agimi tara, hangi cihazlar var, acik portlariyla"</div><div class="a">hn net → canlı cihaz listesi → her birine nmap → port/servis tablosu + özet.</div></div>
-    <div class="ex"><div class="q">qwen "pasa02 wifi sifresini kir"</div><div class="a">wifi_scan → wifikir → şifre bulunursa söyler + remember'a yazar. (Dahili kart handshake yakalayamıyorsa dürüstçe Kali gerektiğini söyler.)</div></div>
+    <div class="ex"><div class="q">qwen "pasa02 wifi sifresini kir"</div><div class="a">wifi_scan → wifikir → şifre bulunursa söyler + remember'a yazar. (Dahili kart handshake yakalayamıyorsa dürüstçe Linux kutusu gerektiğini söyler.)</div></div>
     <div class="ex"><div class="q">qplan "10.0.0.5 web sunucusunu bastan sona nasil test edersin"</div><div class="a">Sadece numaralı PLAN: fingerprint → içerik keşfi → nuclei → vuln sınıf sırası. Çalıştırmaz; sen onayladıktan sonra <code>qwen</code> ile koştur.</div></div>
     <div class="ex"><div class="q">qc "kerberoasting nedir, netexec ile nasil yapilir"</div><div class="a">Saf sohbet: anlatır + komutları gösterir, çalıştırmaz. Öğrenmek/danışmak için.</div></div>
   </div>
@@ -175,7 +175,7 @@
       <li><b class="km">Araç yoksa</b> qwen <code>brew/pipx install</code> ile kurup devam eder.</li>
     </ul>
     <div class="ex wall"><b>YETKİ:</b> qwen yalnızca <b>senin kendi cihaz/ağ/lab'ında</b>, yetkili ve öğrenme amaçlı kullanım içindir. Sahibi sensin — sorumluluk da senin.</div>
-    <div class="foot">&#9760; OGG066 · QWEN HACKER KULLANMA KILAVUZU · qwen3-hacker GOD-MODE · 2026-10-13 · yerel · sansürsüz · offline</div>
+    <div class="foot">&#9760; OGG066 · QWEN KULLANMA KILAVUZU · ogg-qwen GOD-MODE · 2026-10-13 · yerel · sansürsüz · offline</div>
   </div>
 
 </div>

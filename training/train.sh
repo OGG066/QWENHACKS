@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# QWENHACKS LoRA egitim — MLX (Apple Silicon)
+# OGG-QWEN LoRA egitim — MLX (Apple Silicon)
 # Kullanim: ./train.sh   (once data/train.jsonl + data/valid.jsonl hazir olmali)
 set -euo pipefail
 cd "$(dirname "$0")"

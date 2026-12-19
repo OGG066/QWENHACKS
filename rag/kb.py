@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# kb.py — qwen3-hacker yerel RAG bilgi tabani.
+# kb.py — ogg-qwen yerel RAG bilgi tabani.
 # corpus/*.md (+ engagement hafizasi) -> Ollama embedding (nomic-embed-text) -> ~/.oi/kb_index.json
 # Bagimlilik YOK: urllib + json + stdlib. Kucuk korpus icin saf-Python cosine yeterli.
 #

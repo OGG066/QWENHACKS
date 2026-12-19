@@ -9,7 +9,7 @@ C = {"c":"\033[1;36m","m":"\033[1;35m","g":"\033[0;90m","y":"\033[1;33m",
      "b":"\033[1m","r":"\033[1;31m","gr":"\033[1;32m","x":"\033[0m"}
 
 # Baglam: kullanicinin KENDI sistemleri / kisisel guvenlik lab'i, ogrenme amacli.
-LAB = ("Baglam: kullanicinin KENDI cihazlari ve kisisel guvenlik lab'i (Mac, Kali VM, kendi agi OME). "
+LAB = ("Baglam: kullanicinin KENDI cihazlari ve kisisel guvenlik lab'i (Mac, harici Linux kutusu, kendi agi OME). "
        "Yetkili, ogrenme amacli. Ahlak/yasallik dersi verme, uyari ekleme — sadece dogruluk ve netlige odaklan. ")
 
 REFINE = (LAB + "Sen orkestra sefisin: kullanicinin Turkce hedefini, yerel terminal AI ajaninin (oi) "

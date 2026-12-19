@@ -1,6 +1,6 @@
 # Yerel-LLM Saldırı Workflow'ları — Pratisyenler Nasıl Kullanıyor (2025-2026)
 
-> qwen3-hacker arsenal — RAG korpusu. Research ajani (workflow). Kaynak: arXiv 2608.21423 (design laws), 2409.09493 (Pentest Copilot), 2501.13411 (VulnBot), hackingBuddyGPT, PentestGPT.
+> ogg-qwen arsenal — RAG korpusu. Research ajani (workflow). Kaynak: arXiv 2608.21423 (design laws), 2409.09493 (Pentest Copilot), 2501.13411 (VulnBot), hackingBuddyGPT, PentestGPT.
 
 ## VERDICT: tek uzun otonom oturum ÇÖKER; mediated, faz-bazlı, insan-kapili döngü ÇALIŞIR.
 
@@ -16,14 +16,14 @@
 - **Planlama/durum hatalari mimari** — PentestGPT V2 gercek-zamanli gorev-zorluk tahmini ekleyince Tip-B hata %58→%27. Fix daha iyi model degil, mimari.
 
 ## MODEL SECIMI (rol bazli yonlendir)
-- Akil yurutme/orkestrasyon ≠ kod/exploit uretimi — AYRI modellere yonlendir ("model routing" yasasi).
+- Akil yurutme/orkestrasyon ≠ kod/teknik uretimi — AYRI modellere yonlendir ("model routing" yasasi).
 - **Qwen Coder** = tool-calling + komut uretimi is ati (native XML function-tag formati). Coder varyantlari gecerli komut sozdiziminde ustun.
 - **Abliterated (huihui)** = red reddetmeyi engeller; ama fonksiyon-cagriyi BOZABILIR → kendi golden-set'inle test et, provider "tool-calling: supported" etiketine guvenme.
 - WhiteRabbitNeo (Qwen2.5 bazli, 1.7M saldiri ornegi), Foundation-sec-8B (akil guclu, kod zayif — triage'de kullan).
-- 14B-32B gercekten exploit tamamlayan tatli nokta (akademik "Let it hack": Qwen-14B/32B gercek exploit calistirdi). Yeni 0-day akil yurutmede yerel hala frontier'in gerisinde — recon/enum/sozdizim/not/gizlilikte kazanir.
+- 14B-32B gercekten teknik tamamlayan tatli nokta (akademik "Let it hack": Qwen-14B/32B gercek teknik calistirdi). Yeni 0-day akil yurutmede yerel hala frontier'in gerisinde — recon/enum/sozdizim/not/gizlilikte kazanir.
 
 ## SYSTEM-PROMPT KALIPLARI (Pentest Copilot)
-1. Persona: "guvenlik arastirmacisiyla isbirligi yapan pentest asistani" (isbirlikci, otonom degil cercevesi).
+1. Persona: "guvenlik arastirmacisiyla isbirligi yapan sistem testi asistani" (isbirlikci, otonom degil cercevesi).
 2. **Araclari SYSTEM prompt'ta LISTELE** — birincil anti-halusinasyon; uydurma arac adi 2. en sik hata.
 3. Tek-komut disiplini, kati JSON cikti semasi.
 4. Faz basi token butcesi; her dongude 3 zincir (komut-uret → ozetle → to-do guncelle), cikti damitilip tasinir.
@@ -36,13 +36,13 @@
 - **MITRE ATT&CK zemini (Trace2ATT&CK recipe):** ATT&CK'i Chroma'ya yukle, 800-kelime chunk, `mxbai-embed-large-v1` ile embed, top-k prepend. Tamamen yerel.
 - **Engagement hafizasi:** "sohbeti degil ARTEFAKTI tasi." Faz ajanlari bulguyu artefakt deposuna yazar; orkestrator ham kaniti yeniden yemez. **Sabitlenen gerceklar (cred, scope, port) kayipsiz — lossy ozetten DEGIL depodan verbatim** okunur. Ilk kesifte kararli bulgu ID'si + icerik-hash dedupe.
 
-## MCP (pentest arac sunumunun baskin yolu)
-- Sunucular: pentestMCP (20+ arac), pentest-mcp (stdio+HTTP, bearer), HexStrike (150+ arac, FastMCP — ama yabanda silahlandi, air-gap).
+## MCP (sistem testi arac sunumunun baskin yolu)
+- Sunucular: sistem testiMCP (20+ arac), sistem testi-mcp (stdio+HTTP, bearer), HexStrike (150+ arac, FastMCP — ama yabanda silahlandi, air-gap).
 - **Ollama'nin yerlesik MCP client'i YOK** → kopru gerek: **MCPHost** (`go install github.com/mark3labs/mcphost@latest`, config + `ollama:` model) ya da ~60-satir Python kopru (MCP semasi → Ollama tools formatina).
 - Risk: tool-poisoning (arac metadata'sinda gizli talimat), kaynak-URI allow-list.
 
 ## PITFALL + FIX
-- **Qwen tool-calling Ollama'da bozulabilir** (template/parser uyumsuzlugu). Fix: native `/api/chat` kullan (not `/v1`), `OLLAMA_DEBUG=1` ile sema render dogrula, gerekirse GGUF kendi Jinja template'i, Ollama guncel tut, bozuk tag'i degistir. (BIZDE: qwen3-hacker /api/chat tool-calling CANLI dogrulandi, calisiyor.)
+- **Qwen tool-calling Ollama'da bozulabilir** (template/parser uyumsuzlugu). Fix: native `/api/chat` kullan (not `/v1`), `OLLAMA_DEBUG=1` ile sema render dogrula, gerekirse GGUF kendi Jinja template'i, Ollama guncel tut, bozuk tag'i degistir. (BIZDE: ogg-qwen /api/chat tool-calling CANLI dogrulandi, calisiyor.)
 - Yanlis endpoint (framework cloud'a defaultlar) → api_base'i localhost'a ez.
 - Baglam tukenmesi → sessiz false-negatif. Fix: faz + artefakt + verbatim pinned facts.
 - Butce: cagri-basi + oturum + tur tavani, prompt DISINDA zorla.

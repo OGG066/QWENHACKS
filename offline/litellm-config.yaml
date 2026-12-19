@@ -12,9 +12,9 @@ model_list:
   # ---- catch-all: taninmayan model adi -> qwen3-cc ----
   - model_name: "*"
     litellm_params: {model: ollama_chat/qwen3-cc, api_base: http://127.0.0.1:11434, num_ctx: 131072, think: false, keep_alive: 30m, timeout: 1200}
-  # ---- duz sohbet/HACKNET icin (persona + thinking acik) ----
-  - model_name: qwen3-hacker
-    litellm_params: {model: ollama_chat/qwen3-hacker, api_base: http://127.0.0.1:11434, timeout: 1200}
+  # ---- duz sohbet/KNETS icin (persona + thinking acik) ----
+  - model_name: ogg-qwen
+    litellm_params: {model: ollama_chat/ogg-qwen, api_base: http://127.0.0.1:11434, timeout: 1200}
   - model_name: glm
     litellm_params: {model: ollama_chat/glm, api_base: http://127.0.0.1:11434, timeout: 1200}
   - model_name: mistral

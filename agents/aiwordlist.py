@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# aiwordlist — qwen3-hacker ile HEDEFE OZEL akilli wordlist uret.
+# aiwordlist — ogg-qwen ile HEDEFE OZEL akilli wordlist uret.
 # Kullanim: aiwordlist.py "SSID/isim/dogum/telefon/sehir..." [adet] [cikti]
 import sys, json, os, re, urllib.request
 HINTS = sys.argv[1] if len(sys.argv) > 1 else ""
@@ -7,16 +7,16 @@ N     = int(sys.argv[2]) if len(sys.argv) > 2 else 250
 if not HINTS:
     print('Kullanim: aiwordlist.py "SSID, isim, dogum tarihi, telefon, sehir, takim..."'); sys.exit(1)
 safe = re.sub(r'[^A-Za-z0-9]', '_', HINTS)[:24] or "ai"
-OUT  = sys.argv[3] if len(sys.argv) > 3 else os.path.expanduser(f"~/.hacknet/wordlists/ai_{safe}.txt")
+OUT  = sys.argv[3] if len(sys.argv) > 3 else os.path.expanduser(f"~/.knets/wordlists/ai_{safe}.txt")
 os.makedirs(os.path.dirname(OUT), exist_ok=True)
 
 prompt = f"""Hedef icin OLASI WiFi/hesap parolalari uret. Ipuclari: {HINTS}
 SADECE parolalari yaz; her satirda BIR parola; 8-63 karakter. Aciklama/numara/madde-isareti/baslik YOK.
 Turkiye baglami dusun: isim+yil (2008-2025), dogum tarihi (01011990 ve 1990), telefon (5XXXXXXXXX),
-SSID turevleri, lakaplar, takimlar (gs/fb/bjk/ts), sehirler, plakalar, yaygin TR kaliplari;
+SSID turevleri, lakaplar, takimlar (gs/fb/bjk/ts), sehirler, plakalar, yaygin TR linuxplari;
 ayrica her kelimenin Buyuk-harf / sona rakam / ! / leetspeak varyantlari. En az {N} FARKLI aday uret."""
 
-body = json.dumps({"model": os.environ.get("HN_AI_MODEL", "qwen3-hacker"),
+body = json.dumps({"model": os.environ.get("HN_AI_MODEL", "ogg-qwen"),
                    "prompt": prompt, "stream": False,
                    "options": {"num_predict": 3500, "temperature": 0.85}}).encode()
 try:

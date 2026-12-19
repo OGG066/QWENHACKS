@@ -14,7 +14,7 @@ networksetup -setairportpower "$IFACE" on  2>/dev/null; sleep 2
 prefs=$(networksetup -listpreferredwirelessnetworks "$IFACE" 2>/dev/null | sed '1d;s/^[[:space:]]*//')
 SC=/tmp/_wr_scan.tsv; BEST=""
 for k in 1 2; do
-  rm -f "$SC"; open -W "$APPDIR/HACKNETWifi.app" --args "$SC" >/dev/null 2>&1
+  rm -f "$SC"; open -W "$APPDIR/KNETSWifi.app" --args "$SC" >/dev/null 2>&1
   [ -s "$SC" ] && BEST=$(awk -F'\t' 'NR==FNR{p[$0]=1;next}($1 in p){print $4"\t"$1}' \
       <(printf '%s\n' "$prefs") "$SC" | sort -rn | awk -F'\t' '!s[$2]++{print $2}' | head -1)
   [ -n "$BEST" ] && break; sleep 2

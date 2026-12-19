@@ -19,7 +19,7 @@ if [ ! -s /tmp/hs_last.pcap ]; then
   echo ">> [X] HANDSHAKE YAKALANAMADI."
   echo "       Mac dahili kart deauth atamaz -> hedefte bir cihazin dogal baglanmasi gerekti."
   echo "       KENDI agin: capture sirasinda cihazi kapat-ac, tekrar dene."
-  echo "       BASKASININ agi: harici injection adaptoru + Kali (deauth) ya da WPS gerek."
+  echo "       BASKASININ agi: harici injection adaptoru + Linux kutusu (deauth) ya da WPS gerek."
   exit 2
 fi
 
@@ -34,6 +34,6 @@ if [ -n "$PW" ]; then
   printf "║  SIFRE: %-30s║\n" "$PW"
   echo "╚══════════════════════════════════════╝"
 else
-  echo "   Bu wordlist'te bulunamadi. Daha genis liste (HACKNET 'WL INDIR') ya da mask dene:"
+  echo "   Bu wordlist'te bulunamadi. Daha genis liste (KNETS 'WL INDIR') ya da mask dene:"
   echo "   wpacrack.py /tmp/hs_last.pcap - \"$SSID\" --mask '?d?d?d?d?d?d?d?d'"
 fi

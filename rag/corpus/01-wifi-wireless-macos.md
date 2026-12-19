@@ -1,6 +1,6 @@
 # WiFi / Wireless Offensive Tooling on macOS Apple Silicon (Oct 2026)
 
-> qwen3-hacker macOS arsenal bilgisi — RAG korpusu + oi SYSTEM entegrasyon kaynagi.
+> ogg-qwen macOS arsenal bilgisi — RAG korpusu + oi SYSTEM entegrasyon kaynagi.
 > Kaynak: research ajani 1, 2025-2026 guncel, brew surumleri canli dogrulandi.
 
 ## IKI DONANIM DUVARI (once dürüst gerçek)
@@ -49,10 +49,10 @@
 - **OWE / Enhanced Open**: kiracak PSK yok; maruziyet OWE-transition downgrade (rogue AP, MITM).
 - **ASi monitor+inject calisan USB adaptor (VM passthrough)**: en iyi **MediaTek MT7921U** (in-kernel mt7921u, or. **Netgear A8000/AXE3000**, WiFi6E, 6GHz, surucusuz). **MT7612U** (Alfa AWUS036ACM) saglam (Linux 4.19+). **RTL8812AU** (Alfa AWUS036ACH) DKMS ile calisir ama kirilgan. **AR9271** (AWUS036NHA) cok saglam ama sadece 2.4GHz. Guest'te `iw reg set <CC>` ile kanal ac.
 
-## TOP PICKS (macOS pentest ajanina baglanacaklar, degere gore)
+## TOP PICKS (macOS sistem testi ajanina baglanacaklar, degere gore)
 1. **hashcat (native Metal)** — cracking motoru, ekstra donanim yok. `-m 22000` WPA/PMKID crack birinci sinif aksiyon.
 2. **hcxtools (native)** — tutkal: her capture'i (Sniffer .wcap, tcpdump pcap, VM pcapng) hc22000'e normalize eder.
-3. **Linux VM (OrbStack/Kali) + Netgear A8000 (MT7921U) passthrough** — en onemli YETENEK KILIDI. Aktif her sey burada. Ajan VM'i SSH ile sursun (`orb usb attach ... -m kali`).
+3. **Linux VM (OrbStack/Linux kutusu) + Netgear A8000 (MT7921U) passthrough** — en onemli YETENEK KILIDI. Aktif her sey burada. Ajan VM'i SSH ile sursun (`orb usb attach ... -m linux`).
 4. **AngryOxide (VM'de)** — modern tek-atis handshake/PMKID toplayici, aircrack'ten temiz+kacamakli, hashcat-hazir cikti.
 5. **Kismet (native, CoreWLAN)** — dahili kartta native pasif recon/log ("airspace'i haritala").
 6. **bettercap (native, wifi-disi)** — aga baglandiktan sonra net.recon/arp.spoof/sniff caplet'leri native guclu MITM.

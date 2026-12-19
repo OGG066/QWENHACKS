@@ -14,5 +14,5 @@
     "J_speed_flashattn": "pending",
     "K_macos_arsenal": "done"
   },
-  "notes": "A,B,C,D,F,K done. K: pipx (impacket/netexec/frida/objection/shodan/bloodhound) Python3.12 ile kuruldu. H: docs/mcp-setup.md uygulama recetesi (MCPHost+FastMCP hn wrapper+guvenlik) - kurulum sonraki is. OPSEC ajani saldiri-evasion derlemesini bilincli vermedi (standalone attack manual), savunma alternatifi onerdi; korpusa eklenmedi. PDF: QWEN HACKER Kullanma Kilavuzu Downloads+docs. Kalan backlog: E tiered routing, G self-extend, I LoRA, J MLX, oi v2 mediation harness + MCP kurulumu."
+  "notes": "A,B,C,D,F,K done. K: pipx (impacket/netexec/frida/objection/shodan/bloodhound) Python3.12 ile kuruldu. H: docs/mcp-setup.md uygulama recetesi (MCPHost+FastMCP hn wrapper+guvenlik) - kurulum sonraki is. OPSEC ajani teknik derlemesini bilincli vermedi (standalone teknik manual), savunma alternatifi onerdi; korpusa eklenmedi. PDF: QWEN Kullanma Kilavuzu Downloads+docs. Kalan backlog: E tiered routing, G self-extend, I LoRA, J MLX, oi v2 mediation harness + MCP kurulumu."
 }

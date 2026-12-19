@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# macos-arsenal.sh — qwen3-hacker icin macOS Apple Silicon native pentest cephaneligi.
+# macos-arsenal.sh — ogg-qwen icin macOS Apple Silicon native sistem testi cephaneligi.
 # Idempotent: kurulu olani atlar. Admin GEREKMEYEN araclar (brew formul + pipx + go).
 # GUI/admin araclar (osquery cask, Objective-See LuLu/BlockBlock) AYRI — Patron onayi ister.
 # Kullanim: bash agents/macos-arsenal.sh   (log: ~/.oi/arsenal-install.log)
@@ -16,7 +16,7 @@ say "↯ macOS ARSENAL kurulumu — $(date '+%Y-%m-%d %H:%M')"; hr
 BREW_FORMULAE=(
   nmap rustscan masscan naabu dnsx subfinder katana nuclei ffuf feroxbuster
   gobuster sqlmap wpscan whatweb nikto dalfox amass hydra medusa john-jumbo
-  hcxtools aircrack-ng exploitdb apktool jadx libimobiledevice ios-deploy
+  hcxtools aircrack-ng teknikdb apktool jadx libimobiledevice ios-deploy
   ideviceinstaller openldap samba go socat
 )
 say "[brew] ${#BREW_FORMULAE[@]} formul kontrol ediliyor…"

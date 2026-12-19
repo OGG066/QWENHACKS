@@ -5,7 +5,7 @@ set -euo pipefail
 cd "$(dirname "$0")"
 PY="./.venv/bin/python"
 MODEL="${QWEN_BASE:-$(cat .base_model 2>/dev/null || echo mlx-community/Qwen3-30B-A3B-4bit)}"
-OUT_NAME="${OUT_NAME:-qwen3-hacker-ft}"
+OUT_NAME="${OUT_NAME:-ogg-qwen-ft}"
 
 test -d adapters || { echo "HATA: ./adapters yok — once train.sh"; exit 1; }
 

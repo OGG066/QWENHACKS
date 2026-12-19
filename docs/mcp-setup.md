@@ -4,20 +4,20 @@
 > Durum: PLAN (oi su an kendi native tool-calling'iyle calisiyor; MCP = cephaneligi standart arayuzle acip Claude Code dahil her istemciden surmek icin).
 
 ## 1. MCPHost (mark3labs) — hazir kopru
-DIKKAT: mcphost ARSIVLENDI (calisir ama halef = `github.com/mark3labs/kit`). Model string SLASH: `ollama/qwen3-hacker` (colon degil). Modelfile'da `think=false` (qwen3 thinking token tool-call parse'i bozabilir).
+DIKKAT: mcphost ARSIVLENDI (calisir ama halef = `github.com/mark3labs/kit`). Model string SLASH: `ollama/ogg-qwen` (colon degil). Modelfile'da `think=false` (qwen3 thinking token tool-call parse'i bozabilir).
 ```bash
 go install github.com/mark3labs/mcphost@latest
 echo 'export PATH="$PATH:$(go env GOPATH)/bin"' >> ~/.zshrc && source ~/.zshrc
 ```
 `~/.mcphost.yml`:
 ```yaml
-model: "ollama/qwen3-hacker"
+model: "ollama/ogg-qwen"
 mcpServers:
   hn:
     type: "local"
-    command: ["python3", "/Users/ovguhan/Github/QWENHACKS/hn_mcp.py"]
+    command: ["python3", "/Users/ovguhan/Github/OGG-QWEN/hn_mcp.py"]
 ```
-Calistir: `mcphost -m ollama/qwen3-hacker --config ~/.mcphost.yml` (ya da `-p "127.0.0.1 portlarini tara" --quiet`). mcphost `tools/list` → Ollama function semasi map'ini otomatik yapar, tool_calls'i `tools/call` ile calistirir, `role:tool` ile geri besler. macOS: Go bin PATH, `brew install node uv`, ollama serve acik.
+Calistir: `mcphost -m ollama/ogg-qwen --config ~/.mcphost.yml` (ya da `-p "127.0.0.1 portlarini tara" --quiet`). mcphost `tools/list` → Ollama function semasi map'ini otomatik yapar, tool_calls'i `tools/call` ile calistirir, `role:tool` ile geri besler. macOS: Go bin PATH, `brew install node uv`, ollama serve acik.
 
 ## 2. Minimal ozel kopru (~40 satir) — mcphost istemezsen
 `pip install mcp ollama`. Akis: stdio_client → ClientSession.list_tools() → Ollama tools'a cevir (MCP inputSchema zaten JSON Schema, pass-through) → AsyncClient.chat(tools=) → tool_calls'ta session.call_tool() → `role:tool` ekle → max_rounds guard'li loop. (Tam iskelet research ciktisinda; `tool_name` tool-mesaji Ollama>=0.6, MCP SDK Python>=3.10.)
@@ -32,24 +32,24 @@ def hn_ports(ip: str) -> str:
     return _run(["ports", ip])
 ```
 
-## 4. Hazir pentest MCP sunuculari
+## 4. Hazir sistem testi MCP sunuculari
 | Sunucu | Stack/transport | Araclar | Auth | Air-gap |
 |---|---|---|---|---|
-| pentest-mcp (DMontgomery40, npm) | Node stdio | nmap/nikto/gobuster/nuclei/hydra | yok | **En temiz hafif** (HTTP yuzeyi yok) |
+| sistem testi-mcp (DMontgomery40, npm) | Node stdio | nmap/nikto/gobuster/nuclei/hydra | yok | **En temiz hafif** (HTTP yuzeyi yok) |
 | HexStrike AI (0x4m4, v6) | Python FastMCP; HTTP :8888 + stdio bridge | 150+ (nmap/nuclei/sqlmap/ffuf/RE/cloud) | **YOK** | Guclu ama agir; :8888'i SADECE loopback+firewall |
-| ramkansal/pentestMCP | Python stdio/Docker | 20+ (nmap/nuclei/ZAP/sqlmap) | yok | Docker+SecLists, air-gap once stage et |
-Oneri: once **pentest-mcp** (stdio, phone-home yok); genislik icin HexStrike (loopback kilitli). En guvenli = kendi FastMCP wrapper (§3).
+| ramkansal/sistem testiMCP | Python stdio/Docker | 20+ (nmap/nuclei/ZAP/sqlmap) | yok | Docker+SecLists, air-gap once stage et |
+Oneri: once **sistem testi-mcp** (stdio, phone-home yok); genislik icin HexStrike (loopback kilitli). En guvenli = kendi FastMCP wrapper (§3).
 
 ## 5. MCP GUVENLIK (kapilar)
 - **Tool poisoning**: tool aciklamasina/metadata'ya gizli talimat (model tam aciklamayi okur, UI gostermese bile). **Prompt injection** aciklama/sema/cikti uzerinden. **Rug-pull**: temiz sunucu sonra kotu guncelleme (aciklamalar sadece connect'te guvenilir, re-check yok). **Resource URI** (file://, http://) sinir disi okuma/exfil.
 - Kapilar: (a) sunucu allowlist (sadece kendi yazdigin/vet ettigin); (b) tool tanimlarini **hash-pinle**, her acilista diff, degisirse BLOCK (rug-pull); (c) resource-URI allowlist (sandbox disi file:// + tool-driven http reddet); (d) privilege separation (SSH key/.env hn_mcp CWD'de olmasin, kisitli user); (e) sema-valide cikti; (f) yikici/exfil aksiyonda server-side insan onayi; (g) 3. parti sunucuyu `mcp-watch` ile tara.
 
 ## BUILD SIRASI
-1. Base dogrula (ollama serve, qwen3-hacker think=false, tool-calling calisiyor — ZATEN ✓).
+1. Base dogrula (ollama serve, ogg-qwen think=false, tool-calling calisiyor — ZATEN ✓).
 2. `hn_mcp.py` FastMCP wrapper (en guvenli, tam kontrol).
 3. mcphost kur+config, `hn_ports(127.0.0.1)` uctan uca kanitla.
 4. Ozel kopru fallback (script'lenebilir).
-5. pentest-mcp ekle; sonra HexStrike (loopback kilitli).
+5. sistem testi-mcp ekle; sonra HexStrike (loopback kilitli).
 6. Kilitle: hash-pin + allowlist + resource-URI + kisitli user + mcp-watch + outbound deny (yetkili subnet haric).
 
 ## NEDEN DEGERLI

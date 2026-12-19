@@ -5,7 +5,7 @@
 SECS="${1:-120}"
 DIR="$(cd "$(dirname "$0")" && pwd)"
 PY="${HN_PY:-python3}"
-STORE="$HOME/.hacknet/handshakes"
+STORE="$HOME/.knets/handshakes"
 WL="${2:-$HOME/rockyou.txt}"
 
 echo "════════ ALAN SUPURME (${SECS}sn pasif hasat) ════════"
@@ -26,4 +26,4 @@ while IFS=$'\t' read -r epoch t ssid bssid ch st pcap; do
   PW=$(bash "$DIR/hccrack.sh" "$pcap" "$WL" 2>/dev/null | grep -oE "BULUNDU: '[^']+'" | sed "s/.*'\(.*\)'/\1/" | head -1)
   printf "  %-24s -> %s\n" "$ssid" "${PW:-(bulunamadi)}"
 done < "$STORE/index.tsv"
-echo ">> Bitti. Detay: HACKNET 'YAKALANAN HS'."
+echo ">> Bitti. Detay: KNETS 'YAKALANAN HS'."

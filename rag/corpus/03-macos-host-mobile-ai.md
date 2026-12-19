@@ -1,6 +1,6 @@
 # macOS Own-Host Audit + Mobile + Modern/AI Offensive Tooling (2025-2026)
 
-> qwen3-hacker arsenal — RAG korpusu + oi SYSTEM kaynagi. Research ajani 3.
+> ogg-qwen arsenal — RAG korpusu + oi SYSTEM kaynagi. Research ajani 3.
 > Kapsam: Patron'un KENDI ASi Mac'i + kendi cihazlari. brew = /opt/homebrew.
 
 ## 1. MACOS KENDI-HOST DENETIMI (kendi Mac'ini denetle)
@@ -74,24 +74,24 @@ Duvar: tam iOS **dinamik** enstrumantasyon jailbreak VEYA Frida-gadget re-sign I
 
 Trend: Sliver/Havoc/Mythic artik ana-akim acik C2; tespit JA3/JA4 TLS parmak izi + malleable profile uzerine.
 
-### 3b. AI-destekli / otonom pentest
+### 3b. AI-destekli / otonom sistem testi
 | Arac | Local Ollama? | Yetenek | Kurulum |
 |---|---|---|---|
-| **CAI** (Alias Robotics) | **EVET** (Ollama via LiteLLM, 300+ model) | Multi-agent recon/exploit/privesc + MCP + HITL | `pip install cai-framework` (Py3.12) · `CAI_MODEL=ollama/...` · **repo arsivlendi → halef CSI** |
-| PentestGPT | **EVET** (legacy + `--ollama` fork) | LLM-guided pentest akil yurutme; v1.0 agentic (Docker) | clone+make; `ollama:<model>` → localhost:11434/v1 |
+| **CAI** (Alias Robotics) | **EVET** (Ollama via LiteLLM, 300+ model) | Multi-agent recon/teknik/privesc + MCP + HITL | `pip install cai-framework` (Py3.12) · `CAI_MODEL=ollama/...` · **repo arsivlendi → halef CSI** |
+| PentestGPT | **EVET** (legacy + `--ollama` fork) | LLM-guided sistem testi akil yurutme; v1.0 agentic (Docker) | clone+make; `ollama:<model>` → localhost:11434/v1 |
 | hackingBuddyGPT | EVET (OpenAI-uyumlu endpoint → Ollama) | Otonom Linux privesc ajani | `pip install`/GitHub ipa-lab |
-| XBOW | HAYIR (cloud SaaS) | Otonom AI bug-hunter; 2025'te HackerOne US #1 | ticari |
+| XBOW | HAYIR (cloud SaaS) | Otonom AI bug-hunter; 2025'te bug-bounty platformu US #1 | ticari |
 | nuclei AI (PDCP) | HAYIR (cloud) | AI template yazma | web |
 
-**Yerel-LLM cikarimi:** kendi Ollama'nda gercekten calisan ucu: **CAI**, **PentestGPT (legacy/fork)**, **hackingBuddyGPT**. qwen3-hacker bunlara beyin olabilir. (Vendor benchmark iddialari self-reported, bagimsiz dogrulanmadi.)
+**Yerel-LLM cikarimi:** kendi Ollama'nda gercekten calisan ucu: **CAI**, **PentestGPT (legacy/fork)**, **hackingBuddyGPT**. ogg-qwen bunlara beyin olabilir. (Vendor benchmark iddialari self-reported, bagimsiz dogrulanmadi.)
 
 ## TOP PICKS (degere gore)
 1. **osquery** — proses/soket/launchd/kext/startup uzerinde tek SQL arayuzu; ajan icin makine-okur host omurgasi.
 2. **Objective-See CLI (ProcessMonitor/FileMonitor/DNSMonitor) + LuLu/BlockBlock** — EndpointSecurity canli telemetri + persistence/ag yer-gercegi.
-3. **CAI** — yerel Ollama'da calisan tek acik AI pentest framework (multi-agent+MCP); qwen beyin. (halef CSI izle.)
+3. **CAI** — yerel Ollama'da calisan tek acik AI sistem testi framework (multi-agent+MCP); qwen beyin. (halef CSI izle.)
 4. **nuclei v3** — scriptable, `-jsonl` makine-parse; ajanin cagirdigi "scanner" araci.
 5. **frida + objection** — Fold7 (adb) + iOS dinamik analiz is ati.
 6. **Sliver** — kendi lab host'larinda yetkili post-ex emulasyonu icin Go-native C2.
 7. **Native CLI katmani** (`security`, `sfltool dumpbtm`, TCC.db sqlite, `codesign`/`spctl`) — sifir-kurulum, her zaman var; her aksiyon once buna dayansin.
 
-**Insa kalibi:** yerel Ollama (qwen3-hacker/CAI) akil katmani → osquery + Objective-See host durumu → nuclei/frida/objection aksiyon araclari → her sey `.orchestrate/state.json`'a loglanir.
+**Insa linuxbi:** yerel Ollama (ogg-qwen/CAI) akil katmani → osquery + Objective-See host durumu → nuclei/frida/objection aksiyon araclari → her sey `.orchestrate/state.json`'a loglanir.

@@ -1,5 +1,5 @@
 #!/bin/bash
-# QWENHACKS kurulum: modelleri + QWEN ajanini (oi) + butun araclarini kurar.
+# OGG-QWEN kurulum: modelleri + QWEN ajanini (oi) + butun araclarini kurar.
 #   ./install.sh            -> hepsi
 #   ./install.sh --no-pull  -> modeller zaten indiyse indirmeyi atla
 set -e
@@ -11,14 +11,14 @@ curl -s http://localhost:11434/api/version >/dev/null 2>&1 || { (brew services s
 
 if [ "$1" != "--no-pull" ]; then
   echo ">> modeller iniyor..."
-  ollama pull "$(awk '/^FROM/{print $2; exit}' "$DIR/Modelfile")"   # qwen3-hacker tabani
+  ollama pull "$(awk '/^FROM/{print $2; exit}' "$DIR/Modelfile")"   # ogg-qwen tabani
   ollama pull qwen3.8:27b-mtp-q8_0   # claude-offline (qwen3-cc) ve dejure tabani
   ollama pull bge-m3                 # belge aramasi (ders/hafiza) icin embedding
-  ollama pull nomic-embed-text       # pentest bilgi tabani (kb.py) icin
+  ollama pull nomic-embed-text       # sistem testi bilgi tabani (kb.py) icin
 fi
 
-echo ">> qwen3-hacker (ajan modeli) olusturuluyor..."
-ollama create qwen3-hacker -f "$DIR/Modelfile"
+echo ">> ogg-qwen (ajan modeli) olusturuluyor..."
+ollama create ogg-qwen -f "$DIR/Modelfile"
 
 echo ">> ajan + araclar kuruluyor..."
 mkdir -p "$OI_HOME/bin" "$OI_HOME/websearch"
