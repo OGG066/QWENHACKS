@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # oi — yerel sansursuz pentest ajani (ollama tabanli, temiz, akissiz)
-import json, subprocess, sys, urllib.request, urllib.error, re, os, getpass, threading, time, itertools, shlex, glob
+import json, subprocess, sys, urllib.request, urllib.error, re, os, getpass, threading, time, itertools, shlex, glob, shutil
 import curses
 
 HOST  = os.environ.get("OI_HOST",  "http://127.0.0.1:11434")
@@ -311,7 +311,11 @@ HARD RULES:
 - HAFIZA: kalici bir bulgu buldugunda (kirilan WiFi sifresi, canli host/IP, acik port profili, kesfedilen kullanici/kimlik) remember(...) ile KAYDET — yeni oturumda geri yuklenir. Yeni gorevde once recall() ile ne bildigini kontrol et; zaten bildigini tekrar tarama.
 - DOSYA ARACLARI: dosya OKUMAK icin read_file (cat/head/sed DEGIL; PDF ve Word'u da okur), YAZMAK icin write_file \
 (echo > / heredoc DEGIL), DEGISTIRMEK icin edit_file (once read_file ile oku, old_text'i birebir kopyala), klasor icin \
-list_dir, dosya ICINDE metin aramak icin search_files, dosyayi ADINDAN bulmak icin find_files. Dosya icerigini ASLA tahmin etme.
+list_dir, dosya ICINDE metin aramak icin search_files, dosyayi ADINDAN bulmak icin find_files. Dosya icerigini ASLA tahmin etme. \
+SILMEK icin delete_file (varsayilan cope kutusuna tasir, guvenli; Patron 'kalici/tamamen sil' derse permanent=true), \
+TASIMAK ya da AD DEGISTIRMEK icin move_file (mv YAZMA), KOPYALAMAK icin copy_file (cp YAZMA), boyut/izin/tur bilgisi icin \
+file_info (stat YAZMA), dosyayi varsayilan uygulamada acmak icin open_file. Dosya silme/degisiklik istenince rm/mv/cp yerine \
+BU araclari kullan; run_bash'e bunlar icin kabuk komutu yazdirma.
 - WEB ARACLARI: guncel ya da bilmedigin bilgi (haber, fiyat, hava, surum, CVE, belge, kisi/sirket) istenince EZBERDEN \
 CEVAPLAMA -> web_search ile ara, gerekirse fetch_url ile kaynagi ac ve oku; cevapta kaynagin adresini ver.
 - WEB-ILK KURALI (KRITIK): Soru GUNCEL DUNYA bilgisi istiyorsa (gunun fiyati/haber/tarih/turnuva, ilac etkisi & reçete \
@@ -438,6 +442,41 @@ TOOLS = [
             "new_text": {"type": "string", "description": "yerine yazilacak yeni metin"},
             "replace_all": {"type": "boolean", "description": "true = her gectigi yeri degistir"}},
             "required": ["path", "old_text", "new_text"]}}},
+    {"type": "function", "function": {
+        "name": "delete_file",
+        "description": "Dosya/klasor SIL: varsayilan olarak COPE KUTUSUNA tasiyarak siler (geri alinabilir, guvenli). "
+                       "Patron 'sil/ucur' dediginde bunu kullan (rm YAZMA). permanent=true YALNIZ Patron 'kalici/tamamen sil' "
+                       "derse: cope gitmez, geri donus YOK (ayrica onay sorulur).",
+        "parameters": {"type": "object", "properties": {
+            "path": {"type": "string", "description": "silinecek dosya/klasor yolu"},
+            "permanent": {"type": "boolean", "description": "true = kalici sil (cope kutusuna gitmez, geri alinmaz)"}},
+            "required": ["path"]}}},
+    {"type": "function", "function": {
+        "name": "move_file",
+        "description": "Dosya/klasor TASIR ya da AD DEGISTIRIR (mv YAZMA, bunu kullan).",
+        "parameters": {"type": "object", "properties": {
+            "src": {"type": "string", "description": "kaynak yol"},
+            "dst": {"type": "string", "description": "hedef yol (klasor ise ayni adla icine tasir)"}},
+            "required": ["src", "dst"]}}},
+    {"type": "function", "function": {
+        "name": "copy_file",
+        "description": "Dosya/klasor KOPYALAR (cp YAZMA; orijinal yerinde kalir).",
+        "parameters": {"type": "object", "properties": {
+            "src": {"type": "string", "description": "kaynak dosya/klasor yolu"},
+            "dst": {"type": "string", "description": "hedef yol (klasor ise ayni adla icine kopyalar)"}},
+            "required": ["src", "dst"]}}},
+    {"type": "function", "function": {
+        "name": "file_info",
+        "description": "Dosya/klasor bilgisi: tur, boyut, izinler, degistirilme tarihi. Boyut/tarih gerektiginde stat YAZMA — bunu kullan.",
+        "parameters": {"type": "object", "properties": {
+            "path": {"type": "string", "description": "dosya/klasor yolu"}},
+            "required": ["path"]}}},
+    {"type": "function", "function": {
+        "name": "open_file",
+        "description": "Dosyayi/klasoru Mac'te VARSAYILAN uygulamada acar (open). Patron 'su dosyayi ac' derse kullan.",
+        "parameters": {"type": "object", "properties": {
+            "path": {"type": "string", "description": "acilacak dosya ya da klasor yolu"}},
+            "required": ["path"]}}},
     {"type": "function", "function": {
         "name": "list_dir",
         "description": "Bir klasorun icindekileri listele (ad, boyut, tarih).",
@@ -865,6 +904,79 @@ def f_find(a):
     if not lines: return f"[bulunamadi: {name} — {p}]"
     return f"[{len(lines)} sonuc]\n" + "\n".join(lines[:150]) + (f"\n[... {len(lines) - 150} sonuc daha]" if len(lines) > 150 else "")
 
+def _confirm_hard(what):
+    """AUTO modda bile sorar (kalici/yikici islemler icin)."""
+    if ui.on: return ui.confirm(f"Calistir? {what} [Enter=evet/h]") != "h"
+    return input(f"{C['y']}▶ {what} [Enter=evet/h=hayir]:{C['x']} ").strip().lower() != "h"
+
+def f_delete(a):
+    p = _path(a.get("path"))
+    if not os.path.exists(p): return f"[dosya yok: {p}{_did_you_mean(p)}]"
+    hp = p.rstrip("/")
+    if hp in ("/", os.getcwd(), os.path.expanduser("~")): return f"[tehlikeli hedef, silinmez: {p}]"
+    if a.get("permanent") in (True, "true", "True", 1):
+        if not _confirm_hard(f"KALICI sil (cope gitmez, geri alinmaz)? {p}"): return "Kullanici reddetti."
+        try: shutil.rmtree(p) if (os.path.isdir(p) and not os.path.islink(p)) else os.remove(p)
+        except Exception as e: return f"[silinemedi: {e}]"
+        return f"[KALICI silindi: {p}]"
+    base = os.path.basename(hp); dest = os.path.join(os.path.expanduser("~/.Trash"), base); i = 1
+    while os.path.exists(dest): dest = os.path.join(os.path.expanduser("~/.Trash"), f"{i}-{base}"); i += 1
+    try:
+        os.rename(p, dest)
+        return f"[cope kutusuna tasindi (geri alinabilir): {dest}]"
+    except Exception:
+        if not _confirm(f"Co kutusuna tasinamadi; yerinde silinsin mi? {p}"): return "Kullanici reddetti."
+        try: shutil.rmtree(p) if (os.path.isdir(p) and not os.path.islink(p)) else os.remove(p)
+        except Exception as e: return f"[silinemedi: {e}]"
+        return f"[silindi (yerinde): {p}]"
+
+def f_move(a):
+    src, dst = _path(a.get("src")), _path(a.get("dst"))
+    if not os.path.exists(src): return f"[kaynak yok: {src}{_did_you_mean(src)}]"
+    if os.path.isdir(dst): dst = os.path.join(dst, os.path.basename(src.rstrip("/")))
+    if src.rstrip("/") == dst.rstrip("/"): return "[kaynak ve hedef ayni]"
+    if dst.startswith(src.rstrip("/") + "/"): return "[hedef kaynagin icine olamaz]"
+    if os.path.exists(dst) and not _confirm(f"Uzerine yaz? {dst}"): return "Kullanici reddetti."
+    try:
+        os.makedirs(os.path.dirname(dst), exist_ok=True)
+        shutil.move(src, dst)
+    except Exception as e: return f"[tasinamadi: {e}]"
+    return f"[tasindi: {src} -> {dst}]"
+
+def f_copy(a):
+    src, dst = _path(a.get("src")), _path(a.get("dst"))
+    if not os.path.exists(src): return f"[kaynak yok: {src}{_did_you_mean(src)}]"
+    if os.path.isdir(dst): dst = os.path.join(dst, os.path.basename(src.rstrip("/")))
+    if src.rstrip("/") == dst.rstrip("/"): return "[hedef kaynakla ayni]"
+    if os.path.exists(dst) and not _confirm(f"Uzerine yaz? {dst}"): return "Kullanici reddetti."
+    try:
+        os.makedirs(os.path.dirname(dst), exist_ok=True)
+        shutil.copytree(src, dst, dirs_exist_ok=True) if (os.path.isdir(src) and not os.path.islink(src)) else shutil.copy2(src, dst)
+    except Exception as e: return f"[kopyalanamadi: {e}]"
+    return f"[kopyalandi: {src} -> {dst} ({_hsize(os.path.getsize(dst)) if os.path.isfile(dst) else 'klasor'})]"
+
+def f_info(a):
+    p = _path(a.get("path"))
+    if not os.path.exists(p): return f"[dosya yok: {p}{_did_you_mean(p)}]"
+    st = os.stat(p); d = os.path.isdir(p); n = ""
+    if d:
+        try: n = f" ({len(os.listdir(p))} oge)"
+        except Exception: n = ""
+    try: kind = subprocess.run(["file", "-b", p], capture_output=True, text=True, timeout=20).stdout.strip()
+    except Exception: kind = ""
+    return "\n".join([f"[{p}]",
+        f"- tur: {'klasor' if d else 'dosya'}{n}" + (f" — {kind}" if kind else ""),
+        f"- boyut: {_hsize(st.st_size)}",
+        f"- izin: {oct(st.st_mode)[-3:]}",
+        f"- degistirilme: {time.strftime('%Y-%m-%d %H:%M', time.localtime(st.st_mtime))}"])
+
+def f_open(a):
+    p = _path(a.get("path"))
+    if not os.path.exists(p): return f"[dosya yok: {p}{_did_you_mean(p)}]"
+    try: subprocess.run(["open", p], capture_output=True, text=True, timeout=30)
+    except Exception as e: return f"[acilamadi: {e}]"
+    return f"[varsayilan uygulamada acildi: {p}]"
+
 def _http(url, data=None, timeout=40):
     req = urllib.request.Request(url, data=data, headers={"User-Agent": UA, "Accept-Language": "tr,en;q=0.8"})
     with urllib.request.urlopen(req, timeout=timeout) as r:
@@ -1196,7 +1308,9 @@ FILE_WEB_TOOLS = {"read_file": f_read, "write_file": f_write, "edit_file": f_edi
                   "ders_ara": lambda a: f_belge("ders", a), "hafiza_ara": lambda a: f_belge("hafiza", a),
                   "run_python": f_python, "screenshot": f_screenshot, "see_image": f_see, "clipboard": f_clip,
                   "notify": f_notify, "net_doctor": f_net, "plan": f_plan, "bg_start": f_bg_start,
-                  "bg_status": f_bg_status, "ask_claude": f_ask_claude}
+                  "bg_status": f_bg_status, "ask_claude": f_ask_claude,
+                  "delete_file": f_delete, "move_file": f_move, "copy_file": f_copy,
+                  "file_info": f_info, "open_file": f_open}
 
 def internal_tool(name, args):
     """Kabuk gerektirmeyen araclar (hafiza, dosya, web). Islerse sonuc string'i, yoksa None."""
@@ -1438,7 +1552,7 @@ def main():
     if _mem:
         _n = _mem.count("\n- ") + (1 if _mem.lstrip().startswith("- ") else 0)
         print(f"{C['g']}⌬ hafiza yuklendi ({_n} kayit){C['x']}")
-    print(f"{C['g']}Cikmak: exit  |  /derin = derin dusunme ({'ACIK' if THINK else 'kapali'})  /hizli = normal  |  Tek komut: oi \"...\"{C['x']}\n")
+    print(f"{C['g']}Cikmak: exit  |  /derin = derin dusunme ({'ACIK' if THINK else 'kapali'})  /hizli = normal  |  !komut = dogrudan shell  |  Tek komut: oi \"...\"{C['x']}\n")
     while True:
         if one_shot:
             user = one_shot; print(f"{C['c']}oi> {C['x']}{user}")
@@ -1449,6 +1563,13 @@ def main():
         if user in ("/derin", "/hizli", "/hızlı"):
             THINK = user == "/derin"
             print(f"{C['g']}⌬ derin dusunme {'ACIK: her adimda once dusunur (yavas, daha isabetli)' if THINK else 'KAPALI: hizli mod'}{C['x']}")
+            continue
+        if user.startswith("!"):
+            _cmd = user[1:].strip()
+            if _cmd:
+                print(f"{C['g']}$ {_cmd}{C['x']}")
+                out = execute(_cmd)
+                if out: print(f"{C['g']}{out}{C['x']}")
             continue
         if not user: continue
         _turn(msgs, user)
@@ -1667,6 +1788,23 @@ def _tui_main(stdscr, msgs, want_devam=False, _mem=None):
                     THINK = s == "/derin"
                     ui.push("⌬ derin dusunme " + ("ACIK: her adimda once dusunur (yavas, daha isabetli)" if THINK else "KAPALI: hizli mod"), "sys")
                     continue
+                if s == "/tools":
+                    ui.push("⌬ araçlar: " + ", ".join(t["function"]["name"] for t in TOOLS) + " · !komut = dogrudan shell · /yeni = oturumu sifirla", "sys")
+                    continue
+                if s == "/yeni":
+                    ui.qput(s); continue
+                if s.startswith("!"):
+                    _cmd = s[1:].strip()
+                    if not _cmd:
+                        ui.push("[bosluk — !komut seklinde yaz, or. !ls -la]", "warn"); continue
+                    ui.lines.append(("$ " + _cmd, "cmd"))
+                    ui.hist.append(s); ui.hist = ui.hist[-200:]
+                    def _runcmd(c=_cmd):
+                        out = execute(c)
+                        for ln in (out.splitlines() or ["(bos cikti, basarili)"])[:50]:
+                            ui.push(ln, "out")
+                    threading.Thread(target=_runcmd, daemon=True).start()
+                    continue
                 if ui.busy:
                     ui.qput(s); ui.lines.append(("❯ " + s + "   (kuyruğa alındı)", "u")); continue
                 ui.hist.append(s); ui.hist = ui.hist[-200:]
@@ -1715,7 +1853,10 @@ def _tui_worker(msgs):
     while True:
         user = ui.qget()
         if user in ("exit", "quit", "/bye"): break
-        if not user: continue
+        if user == "/yeni":
+            msgs[:] = [m for m in msgs if m.get("role") == "system"]
+            save_session(msgs)
+            ui.push("⌬ oturum sifirlandi — sohbet gecmisi temiz (hafiza kayitlari duruyor)", "sys"); continue
         try:
             _turn(msgs, user)
         except Exception as e:
